@@ -82,3 +82,36 @@ its hand-written natives (project/src/native_*.inc) are the first places to look
 
 [SaintsRow-XEXRecomp](https://github.com/TGP482/SaintsRow-XEXRecomp) (MIT) is another PC port, made with its own
 recompiler (TGP482/Xbox360XEX-Recomp): a second reference for game fixes and the frame-rate cap.
+
+### Saints Reborn's game overrides (project/src/stubs.cpp, 34 functions), by what they need here
+
+- Renderer / PM4 path (predicated tiling, fences, command buffer submission, occlusion query results):
+  sub_825E54A8 (frame flags), sub_825D4748, sub_825D3DA8, sub_825D3580, sub_825D3218, sub_825D2F70, sub_825DF0B8,
+  sub_825DFBF8, sub_825DF708, sub_825DF548, sub_825DF2C0, sub_825DF608. Renut replaces the D3D calls, so each is
+  checked against what Renut's hooks already do before it is taken.
+- Kernel objects: KeInitializeSemaphore, KeInitializeEvent, ExCreateThread (differences between the SDK and the console).
+- Audio, loader, Havok step and null-pointer guards: sub_8271C2E8, sub_8262FFE0, sub_82185498, sub_8234C1C0,
+  sub_82604C10, sub_8260CC50, sub_827893D4, sub_82789084, sub_8265F4F0, sub_82105B18, sub_826FE350, sub_826FE160,
+  sub_826FFD30, sub_82643170, sub_82106580, sub_82656CA8, sub_82716020.
+- Hot C runtime: sub_82702DD0 (memset), sub_82702900 (memcpy), native. The base's natives library may already carry
+  the same XDK functions: tools/natives_find.py decides.
+
+## First PC build and boot (2026-12-20)
+
+- Host tools the build needs, built or fetched once: `tools/build_glslang.bat` (glslangValidator for the EDRAM transfer
+  shaders) and Microsoft's DirectX Shader Compiler v1.10.2611 in
+  `app/thirdparty/reblue-XenosRecomp/thirdparty/dxc-bin/{bin,lib}/x64` (gitignored; dxc-bin/NOTICE.md).
+- Shaders: Saints Row's executable holds no shader containers (`tools/renut_shader_dump.py`: 0 vertex, 0 pixel). They
+  are in the packfiles (`packfiles/shaders.vpp_xbox2` is opened at boot; VPP v3, magic 0x51890ACE, directory format in
+  Saints Reborn's tools/mapconv/src/vpp.cpp). `out/renut_shader_dump` is empty for now, so the build skips the dump.
+  To do: a dump from the packfiles into the build before Renut draws.
+- XDK: the import libraries say 2.0.3215 (min 2.0.2858), older than every Renut hook table here (5632, 6274, 6534).
+  `xdk_sigmatch.py find` with each: 0 found, 8-11 leads. Renut's ~320 hooks have to be mapped to this XDK by hand
+  (state tables, then the hook-by-hook evidence), so `KATAMARI_RENUT_HOOKS` is OFF (app/cmake/banjo_renut_gpu.cmake):
+  the handlers compile and override no guest function.
+- `src/cpu/katamari_wmv_ffmpeg.cpp` is out of the build: Katamari's WMV hooks. Saints Row's movies are Bink
+  (`videos/*.bik`).
+- Override inventory (llvm-nm of every non-generated object): no guest function defined outside app/generated.
+- Boot: `powershell -File tools/run_pc.ps1 -Seconds 90 -Name boot2 -Visible -Extra "--banjo_renderer=emulated
+  --gpu_plugin=xenos --gpu_backend=vulkan"` reaches the main menu with its live 3D city scene (30 s) and plays the
+  attract video when idle (75 s). No error lines in the log. No Saints Reborn override was needed to get this far.

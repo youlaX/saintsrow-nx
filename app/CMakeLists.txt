@@ -585,7 +585,7 @@ set(RENUT_SOURCES
     src/cpu/katamari_stage_diag.cpp
     # renut-ultimate (2026-11-23): the movies (data/movie/*.wmv) by FFmpeg's WMV3 decoder, or nxvideo (NVDEC) when the
     # installer re-encoded them to H.265: vivapinata-nx's / banjo-nx's / culdcept-nx's hook at Katamari's addresses.
-    src/cpu/katamari_wmv_ffmpeg.cpp
+    # src/cpu/katamari_wmv_ffmpeg.cpp  # saintsrow-nx: Katamari's WMV hooks at Katamari's addresses; not built (docs/saintsrow-notes.md)
     # katamari-nx: the native copies of hot game functions (banjo_hot_guest.cpp and its shards), from this game's PC
     # profile (docs/katamari-notes.md, "Hot functions"): src/cpu/hot/localized.txt and hand.txt.
     src/cpu/banjo_hot_guest.cpp
