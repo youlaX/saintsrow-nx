@@ -1,6 +1,7 @@
 # Game-derived content: never commit
 assets/
 app/assets/
+app/assets
 app/generated/*
 !app/generated/rexglue.cmake
 app/out/

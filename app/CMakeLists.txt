@@ -503,7 +503,7 @@ endif()
 # shader harvest): src/katamari_keys.cpp defines the keys of those files that the kept ones still read.
 # renut-ultimate (2026-11-20, port 193): the game's name in the build stamp (src/build_stamp.cpp) and the NRO's title. A
 # port sets its own here.
-set(RENUT_GAME_NAME "Beautiful Katamari")
+set(RENUT_GAME_NAME "Saints Row")
 
 # pokersmash-nx (2026-11-25): the number of bulk-copy shards, set here only. tools/localize_native.py reads this line
 # (one app/generated/hot/banjo_hot_bulk_<k>.inc per shard) and each shard k is compiled by src/cpu/banjo_hot_shard_<k>.cpp
@@ -548,6 +548,7 @@ set(RENUT_SOURCES
     src/build_stamp.cpp  # port 193: the build stamp, the first line of every log (cmake/build_stamp.cmake)
     src/renut_branch_thunks.cpp  # port 688: the `b target` thunks tools/branch_thunks.py lists (nothing without its .inc)
     src/katamari_keys.cpp
+    src/saintsrow_hooks.cpp  # saintsrow-nx: the code generator's mid-function hooks (app/config/renut_hooks.toml)
     src/game_menu.cpp  # blur-nx (2026-11-18): the game menu (A+B+X+Y+L+R on the Switch, F8 on the PC)
     src/gamer_picture.cpp  # pokersmash-nx (2026-11-25): the gamer picture from a Switch user's icon (keys off here)
     src/shader_prep_screen.cpp  # S4ep2-XBLA-nx: the "Preparing shaders" screen (s4ep2_prepare_shaders_list)
@@ -659,7 +660,7 @@ endif()
 # banjo-nx (2026-10-17): Ryujinx starts NROs without argv[0]; the SDK then takes the NRO's usual place on the SD
 # (sdk/src/core/filesystem_posix.cpp). A console's hbloader always passes the path, so nothing changes there.
 if(REXGLUE_PLATFORM_SWITCH AND TARGET rexcore)
-    target_compile_definitions(rexcore PRIVATE REX_SWITCH_FALLBACK_EXE="/switch/katamari-nx/katamari-nx.nro")
+    target_compile_definitions(rexcore PRIVATE REX_SWITCH_FALLBACK_EXE="/switch/saintsrow-nx/saintsrow-nx.nro")
 endif()
 
 # banjo-nx (2026-10-16): Renut's Direct3D-level renderer as a second renderer, chosen at boot (banjo_renderer = "renut";
@@ -1741,7 +1742,7 @@ if(REXGLUE_PLATFORM_SWITCH)
             if(NOT Python3_EXECUTABLE)
                 message(STATUS "RENUT_TOML_CHECK: no Python 3 found, the tomls are not checked")
             else()
-                foreach(_renut_toml katamari_switch_defaults.toml katamari_switch.toml)
+                foreach(_renut_toml saintsrow_switch_defaults.toml saintsrow_switch.toml)
                     execute_process(
                         COMMAND "${Python3_EXECUTABLE}" -c "import sys, tomllib; tomllib.load(open(sys.argv[1], 'rb'))"
                                 "${CMAKE_CURRENT_SOURCE_DIR}/${_renut_toml}"
@@ -1758,17 +1759,17 @@ if(REXGLUE_PLATFORM_SWITCH)
                 endforeach()
             endif()
         endif()
-        file(READ "${CMAKE_CURRENT_SOURCE_DIR}/katamari_switch_defaults.toml" KATAMARI_BUILTIN_TEXT)
-        file(READ "${CMAKE_CURRENT_SOURCE_DIR}/katamari_switch.toml" KATAMARI_PLAYER_TEXT)
+        file(READ "${CMAKE_CURRENT_SOURCE_DIR}/saintsrow_switch_defaults.toml" KATAMARI_BUILTIN_TEXT)
+        file(READ "${CMAKE_CURRENT_SOURCE_DIR}/saintsrow_switch.toml" KATAMARI_PLAYER_TEXT)
         configure_file("${CMAKE_CURRENT_SOURCE_DIR}/src/katamari_builtin_config.h.in"
                        "${CMAKE_CURRENT_BINARY_DIR}/builtin_config/katamari_builtin_config.h" @ONLY)
         target_include_directories(renut PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/builtin_config")
         target_compile_definitions(renut PRIVATE KATAMARI_BUILTIN_CONFIG=1)
         set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
-                     "${CMAKE_CURRENT_SOURCE_DIR}/katamari_switch_defaults.toml"
-                     "${CMAKE_CURRENT_SOURCE_DIR}/katamari_switch.toml")
+                     "${CMAKE_CURRENT_SOURCE_DIR}/saintsrow_switch_defaults.toml"
+                     "${CMAKE_CURRENT_SOURCE_DIR}/saintsrow_switch.toml")
     endif()
-    set(RENUT_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../tools/switch/icon/katamari_icon.jpg")
+    set(RENUT_ICON "${CMAKE_CURRENT_SOURCE_DIR}/../tools/switch/icon/saintsrow_icon.jpg")
     set(RENUT_ICON_ARG)
     if(EXISTS "${RENUT_ICON}")
         set(RENUT_ICON_ARG ICON "${RENUT_ICON}")

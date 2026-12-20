@@ -1,3 +1,33 @@
 # saintsrow-nx: named functions and function boundaries of Saints Row (title 545107D1), each with its evidence
 # (docs/saintsrow-notes.md, "Code generation"). Beautiful Katamari's entries were removed on 2026-12-20.
 [functions]
+# First codegen (2026-12-20): two "target not in any function", each reached only by a tail jump from a this-adjusting
+# thunk in the 0x82609Dxx thunk run (`addi r3,r3,-N; b target`), outside any function the scanner claimed:
+#   0x82608CC0 from 0x82609D74: `li r11,4; li r10,10; li r3,0; stb r11,0(r4); sth r10,2(r4); blr` (fills a
+#     2-field descriptor through the second argument and returns 0).
+#   0x826090D8 from 0x82609D9C: `addi r3,r3,4; b 0x825FF7E8` (a this-adjustor that tail-calls sub_825FF7E8), after its
+#     neighbour's blr and a padding word (0x826090CC), beside its twin 0x826090D0 (`addi r3,r3,4; b 0x825FF6F8`).
+"0x82608CC0" = { end = 0x82608CD8 }
+"0x826090D8" = { end = 0x826090E0 }
+# Functions reached only through vtables / indirect calls, which the scanner does not find; without them those virtual
+# calls return 0. From Saints Reborn (https://github.com/whompay/SaintsReborn, config/saintsrow_manifest.toml, Apache
+# License 2.0), made for the same default.xex (SHA-1 C2646093FF3926141FCF4FD630E876873D1CAECE).
+"0x826044F8" = { size = 8 }
+"0x82609D68" = { size = 8 }
+"0x82609D80" = { size = 8 }
+"0x82609D90" = { size = 8 }
+"0x826235B0" = { size = 8 }
+"0x82277408" = { size = 16 }
+"0x82277418" = { size = 28 }
+"0x824EAED8" = { size = 24 }
+"0x826B87A8" = { size = 24 }
+"0x826B87C0" = { size = 24 }
+"0x826B87D8" = { size = 24 }
+"0x826B87F0" = { size = 24 }
+"0x826B8808" = { size = 24 }
+"0x8221EC08" = { size = 20 }
+"0x8221EC28" = { size = 8 }
+"0x8221EC40" = { size = 8 }
+"0x8221EC48" = { size = 8 }
+"0x8221EC50" = { size = 32 }
+"0x8221ECF8" = { size = 24 }

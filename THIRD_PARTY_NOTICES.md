@@ -106,3 +106,11 @@ components are listed in its `NOTICES.md`.
 Beautiful Katamari is a trademark of Bandai Namco Entertainment; the icon (`tools/switch/icon/katamari_icon.jpg`,
 `app/icon/app.ico`) is its cover artwork, © Bandai Namco. Nintendo Switch is a trademark of Nintendo. Xbox 360 is a
 trademark of Microsoft. This project is not affiliated with or endorsed by any of them.
+
+## Saints Reborn
+
+saintsrow-nx takes Saints Row specific findings and code from Saints Reborn
+(https://github.com/whompay/SaintsReborn), Copyright its authors, licensed under the Apache License, Version 2.0
+(http://www.apache.org/licenses/LICENSE-2.0): the vtable-only function list and the mid-function hooks
+(app/config/renut_funcs.toml, app/config/renut_hooks.toml, app/src/saintsrow_hooks.cpp), with changes. Each file says
+which parts came from it.

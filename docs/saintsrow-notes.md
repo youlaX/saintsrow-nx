@@ -46,3 +46,39 @@ from Saints Row's XPhysicalAlloc and CreateSurface / D3DResource_Destroy.
 
 The register diet keys (`non_volatile_as_local`, `elide_lr_stores`, `non_argument_as_local`) are off until their audit
 on this game is written here, with Saints Row's setjmp / longjmp addresses.
+
+### First codegen (2026-12-20)
+
+Two "target not in any function" (0x82608CC0, 0x826090D8), declared in config/renut_funcs.toml with their evidence;
+the generator then wrote 237 files and tools/post_codegen.py ran all 115 steps.
+
+Calling convention (docs/building.md): `tools/cc_entry_census.py` ends with "none" (no pointer-reached function reads
+v0 or v32-v63 on entry). `tools/cc_exit_census.py` lists 6 reads of r0 after indirect calls (82163860, 825DDC60);
+`tools/cc_exit_reads.py` shows all six are `twi 31,r0,22`, an unconditional trap whose effect does not depend on r0:
+value-independent, so the base's register liveness holds for this game.
+
+## Saints Reborn (the PC port of the same disc)
+
+[Saints Reborn](https://github.com/whompay/SaintsReborn) (Apache-2.0) is a ReXGlue PC port of Saints Row, playable from
+start to finish, made for this exact executable: its setup expects default.xex SHA-1
+C2646093FF3926141FCF4FD630E876873D1CAECE, which is ours. Its two "unresolved branch targets" are the two our first
+codegen found. Taken so far (credited in THIRD_PARTY_NOTICES.md and in each file):
+
+- 19 functions reached only through vtables (without them the virtual calls return 0): config/renut_funcs.toml.
+- The mid-function hooks: the audio voice loop's null slots (0x821061BC) and the streaming routine's 8-bit loop bounds
+  (sub_8265F4F0): config/renut_hooks.toml, src/saintsrow_hooks.cpp.
+
+Its ABI helper addresses (savegprlr_14 0x82702850 ...) are not keys of this SDK's config (it finds the helpers itself).
+
+Still to read and take as each is needed (docs/HOW_IT_WORKS.md there lists them; project/src/stubs.cpp has the code):
+predicated tiling (the game records commands once and replays them per screen tile through nested indirect buffers,
+with interrupts and CPU-written fences), the XAudio worker-thread bound and the loader's wait on sounds that never
+report completion, kernel object differences, occlusion queries read in "direct" mode, null-pointer guards in string
+and lookup routines, sign-in and licence answers, native guest memset / memcpy, the low "null page" the game reads.
+Its SDK patch (patches/rexglue-sdk.patch) fixes the PM4 path: nested indirect buffers that executed nothing (ring
+buffer exactly as large as the data), waits on memory written by a guest interrupt, packets to skip. Renut draws from
+the D3D calls instead, so each of those needs checking against this renderer before it is taken. Its 60 fps mod and
+its hand-written natives (project/src/native_*.inc) are the first places to look for the frame-rate work.
+
+[SaintsRow-XEXRecomp](https://github.com/TGP482/SaintsRow-XEXRecomp) (MIT) is another PC port, made with its own
+recompiler (TGP482/Xbox360XEX-Recomp): a second reference for game fixes and the frame-rate cap.

@@ -794,7 +794,7 @@ void Start() {
  * leaves the switch on, as before.
  */
 #ifndef REX_SWITCH_CONFIG_NAME
-#define REX_SWITCH_CONFIG_NAME "katamari.toml"
+#define REX_SWITCH_CONFIG_NAME "saintsrow.toml"
 #endif
 extern "C" char** __system_argv;
 extern "C" int __system_argc;

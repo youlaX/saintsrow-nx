@@ -1,1 +1,26 @@
-# saintsrow-nx: mid-asm hooks (none yet).
+# saintsrow-nx: mid-function hooks, implemented in app/src/saintsrow_hooks.cpp. From Saints Reborn
+# (https://github.com/whompay/SaintsReborn, config/saintsrow_manifest.toml, Apache License 2.0), same default.xex.
+
+[[midasm_hook]]
+address = 0x821061BC
+name = "SrSkipNullVoiceDispatch"
+registers = ["r28"]
+jump_address_on_true = 0x821061D8
+
+[[midasm_hook]]
+address = 0x8265F50C
+name = "SrClampByteR10"
+registers = ["r10"]
+after_instruction = true
+
+[[midasm_hook]]
+address = 0x8265F554
+name = "SrClampByteR7"
+registers = ["r7"]
+after_instruction = true
+
+[[midasm_hook]]
+address = 0x8265F660
+name = "SrClampByteR8"
+registers = ["r8"]
+after_instruction = true
