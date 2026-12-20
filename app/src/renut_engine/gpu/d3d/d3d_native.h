@@ -116,7 +116,55 @@ inline uint64_t g_narrow_tags = 0;         // the state tags (word 2's bits) tha
 inline uint64_t g_narrow_chunks[64] = {};  // per tag: its chunks
 // renut-ultimate (2026-12-18, A/B 728): 'narrow_off' says g_tags_narrow was found off (it is never turned on again
 // once off), so it is not read: the same answer.
-inline uint64_t TagChunks(uint64_t states, uint64_t fetch, uint64_t misc, bool narrow_off = false) {
+// saintsrow-nx (2026-12-20): Saints Row's XDK (2.0.3215) lays the dirty tags out apart from Katamari's (2.0.5632), whose
+// bits Renut's native D3D marks. Found by pairing each of the game's 96 render-state setters (the call table
+// InitializeApiState 825E1DB0 fills from 0x827AB9B8) and its surface, viewport, clear and shader setters with Renut's for
+// the same state (tools/renut_device_layout_saintsrow.txt):
+//   Katamari word 2 (states) bits 0-11  -> word 2 bits 0-11 (the control packet, as before)
+//                            bits 12-20 -> word 2 bits 44-52 (wrap words, the clear's, Z/alpha surface work, vertex
+//                                          declaration, pixel shader; both wrap words are bit 45 in Saints Row)
+//                            bits 21-63 -> word 3 bits 2-44 (viewport, values packet, colour mask, clip planes, the
+//                                          destination packet: SurfaceInfo 57 -> 38, render target slot s 56-s -> 37-s)
+//   Katamari word 3 (fetch)  bits 0-31  -> word 2 bits 12-43 (fetch constant n at bit 43 - n)
+//                            bits 32-58 -> word 3 bits 37-63 (tessellator: TessellationMode 49 -> 54; points 53/54 -> 58/59)
+//   Katamari word 4 (misc)   the same bits.
+// Saints Row's word 3 bits 0-1 (bool / loop constants) have no Katamari bit: read as a state tag.
+struct GameTags {
+  uint64_t w2 = 0, w3 = 0, w4 = 0;
+};
+[[gnu::always_inline]] constexpr GameTags GameTagsFromKatamari(u32 word, uint64_t bits) {
+  GameTags t;
+  if (word == 2) {
+    const uint64_t mid = ((bits >> 12) & 0x1FE) | ((bits >> 11) & 2);  // (Katamari's bit 12 is bit 45 too)
+    t.w2 = (bits & 0xFFF) | (mid << 44);
+    t.w3 = (bits >> 21) << 2;
+  } else if (word == 3) {
+    t.w2 = (bits & 0xFFFFFFFFull) << 12;
+    t.w3 = (bits >> 32) << 37;
+  } else {
+    t.w4 = bits;
+  }
+  return t;
+}
+static_assert(GameTagsFromKatamari(2, 0x800 | 0x20000).w2 == ((uint64_t(1) << 11) | (uint64_t(1) << 49)));  // ZEnable
+static_assert(GameTagsFromKatamari(2, 0x1000).w2 == (uint64_t(1) << 45));                                    // Wrap8-15
+static_assert(GameTagsFromKatamari(2, uint64_t(1) << 57).w3 == (uint64_t(1) << 38));                         // SurfaceInfo
+static_assert(GameTagsFromKatamari(2, 0x07E00000).w3 == 0xFCull);                                            // viewport
+static_assert(GameTagsFromKatamari(3, 0x80000000u).w2 == (uint64_t(1) << 43));                               // fetch 0
+static_assert(GameTagsFromKatamari(3, uint64_t(1) << 54).w3 == (uint64_t(1) << 59));                         // PointSize
+// The device's words 2-4 (Saints Row's layout) as Katamari's three, for TagChunks: any state tag stands for the state
+// chunks, the fetch constants for their own.
+[[gnu::always_inline]] constexpr GameTags KatamariTagsFromGame(uint64_t w2, uint64_t w3, uint64_t w4) {
+  GameTags k;  // (w2 states, w3 fetch, w4 misc)
+  k.w2 = (w2 & 0xFFF) | ((w2 >> 44) << 12) | ((w3 >> 2) << 21) | ((w3 & 3) ? 0x10 : 0);
+  k.w3 = ((w2 >> 12) & 0xFFFFFFFFull) | ((w3 >> 37) << 32);
+  k.w4 = w4;
+  return k;
+}
+
+inline uint64_t TagChunks(uint64_t game_w2, uint64_t game_w3, uint64_t game_w4, bool narrow_off = false) {
+  const GameTags k = KatamariTagsFromGame(game_w2, game_w3, game_w4);
+  const uint64_t states = k.w2, fetch = k.w3, misc = k.w4;
   uint64_t chunks;
   if (!narrow_off && g_tags_narrow && (states & ~g_narrow_tags) == 0 && (misc | (fetch >> 32)) == 0) {
     chunks = 0;
@@ -410,7 +458,18 @@ struct Device {
     if (word >= 2 && SetterField(g_setter_hot.tags_apart, g_tags_apart) &&
         (slot - 1 < kTouchSlots - 1 || slot == SetterField(g_setter_hot.chain_tags_apart_slot, g_chain_tags_apart_slot)))
       return;
-    SetPending(word, Pending(word) | bits);
+    if (word < 2) {
+      SetPending(word, Pending(word) | bits);
+      return;
+    }
+    // saintsrow-nx (2026-12-20): Katamari's bits, set as Saints Row's (GameTagsFromKatamari).
+    const GameTags t = GameTagsFromKatamari(word, bits);
+    if (t.w2)
+      SetPending(2, Pending(2) | t.w2);
+    if (t.w3)
+      SetPending(3, Pending(3) | t.w3);
+    if (t.w4)
+      SetPending(4, Pending(4) | t.w4);
   }
 };
 static_assert(sizeof(Device) == 16);

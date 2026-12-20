@@ -3705,10 +3705,14 @@ bool StageConstPrefetchOn() {
   uint64_t &marks = DeltaMarksOf(device_va);
   const uint64_t touched = marks & kReadTouchBits;
   marks = 0;
-  const uint64_t st = uint64_t(device->m_Pending[2]), ft = uint64_t(device->m_Pending[3]),
-                 mt = uint64_t(device->m_Pending[4]);  // (N18's census reads them after the clear below)
+  // saintsrow-nx (2026-12-20): the device's words in the game's layout; N18's census reads Katamari's (TagChunks).
+  const native::GameTags k_tags = native::KatamariTagsFromGame(uint64_t(device->m_Pending[2]),
+                                                               uint64_t(device->m_Pending[3]), uint64_t(device->m_Pending[4]));
+  const uint64_t st = k_tags.w2, ft = k_tags.w3, mt = k_tags.w4;  // (N18's census reads them after the clear below)
   const uint64_t tagged =
-      (native::TagChunks(st, ft, mt) & kReadTouchBits) | OwnDeclarationBits(bytes, device_va);  // port 601
+      (native::TagChunks(uint64_t(device->m_Pending[2]), uint64_t(device->m_Pending[3]), uint64_t(device->m_Pending[4])) &
+       kReadTouchBits) |
+      OwnDeclarationBits(bytes, device_va);  // port 601
   const uint64_t vs = c.vs | uint64_t(device->m_Pending[0]);
   const uint64_t ps = c.ps | uint64_t(device->m_Pending[1]);
   c.vs = c.ps = 0;

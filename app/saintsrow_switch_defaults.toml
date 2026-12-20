@@ -194,7 +194,12 @@ banjo_renut_portrait_msaa_samples = 2
 banjo_renut_render_height_handheld = 720
 banjo_renut_render_height_docked = 1080
 banjo_renut_display_height_docked = 1080
-banjo_renut_upscale_filter = 0
+# saintsrow-nx (2026-12-20, the user: "Renut has lsfg and mako use them"): MAKO Scaler for the 720p / 1080p render's
+# upscale (renut_mako_* keep the base's values), and LSFG frame generation at 30 real frames, 60 shown: the game's own
+# 30 fps cap (saintsrow_frame_rate = "30") with one generated frame between each. LSFG needs the shader cache the player
+# prepares from their own Lossless.dll (sdmc:/config/lsfg/); without it the game shows its 30 real frames.
+banjo_renut_upscale_filter = 6
+renut_lsfg_mode = 1
 banjo_renut_host_mips = false
 banjo_deko3d_async_variants = true
 banjo_renut_stall_present = false

@@ -177,8 +177,40 @@ Still to do before the hooks go on (KATAMARI_RENUT_HOOKS ON):
    SetShaderGPRAllocation, SetScreenExtentQueryMode, BlockUntilIdle, InsertCallback. BeginTiling 825D9368, EndTiling
    825D9778 and BeginCommandBuffer 825D9C40 are known (SaintsRow-XEXRecomp) but their Renut lines carry N&B's
    addresses, so the remap tool does not see them.
-3. The shaders: a dump from packfiles/shaders.vpp_xbox2 (and any other packfile with containers) into
-   out/renut_shader_dump.
+3. ~~The shaders~~: done (below).
+
+### The dirty tags in Renut (2026-12-20)
+
+Renut's native D3D keeps marking Katamari's bits; d3d_native.h translates them as they are set (Device::Dirty ->
+GameTagsFromKatamari) and back where they are read (TagChunks, the N18 census -> KatamariTagsFromGame). The map, from
+pairing each of the game's 96 render-state setters (table at 0x827AB9B8, filled by InitializeApiState 825E1DB0; the
+same order as Katamari's first 96, which adds HiZEnable, HiZWriteEnable, LastPixel, LineWidth and Buffer2Frames) and its
+surface, viewport, clear and shader setters with Renut's for the same state:
+
+| Katamari | Saints Row | what |
+| --- | --- | --- |
+| word 2 bits 0-11 | word 2 bits 0-11 | control packet |
+| word 2 bits 12-20 | word 2 bits 44-52 | wrap words (both bit 45), clear, Z / alpha test surface work, declaration, pixel shader |
+| word 2 bits 21-63 | word 3 bits 2-44 | viewport, values packet, colour mask, clip planes, destination (SurfaceInfo 57 -> 38) |
+| word 3 bits 0-31 | word 2 bits 12-43 | fetch constant n (31-n -> 43-n) |
+| word 3 bits 32-58 | word 3 bits 37-63 | tessellator (mode 49 -> 54), points (53/54 -> 58/59) |
+| word 4 | word 4 | misc packet, the same bits |
+
+The packet offsets the setters store to are all 0x80 lower, as the layout file says (BlendFactor 0x28E0 -> 0x2860,
+AlphaRef 0x2904 -> 0x2884, the tessellation words 0x2978 -> 0x28F8, ...). The offsets themselves are not moved in the
+code yet: that is the next part of the port (an offset map at the Device accessors, d3d::Device in the game's layout,
+then the direct readers in render/draw.h, hooks/draw.cpp, hooks/device.cpp and queued.cpp).
+
+## The shader dump (2026-12-20)
+
+`python tools/renut_shader_dump.py --image out/renut_image.bin --out out/renut_shader_dump --scan
+../game/packfiles/shaders.vpp_xbox2 ../game/packfiles/misc.vpp_xbox2 ../game/packfiles/misc2.vpp_xbox2`
+
+default.xex holds no shader containers; every one is in the packfiles, stored uncompressed: shaders.vpp_xbox2 2614
+(VPP v3, magic 0x51890ACE), misc.vpp_xbox2 and misc2.vpp_xbox2 10 each (the same 10); none in the other packfiles
+(the music packfiles not scanned). 1233 unique containers (725 vertex, 508 pixel) in out/renut_shader_dump, named by
+their XXH3 as Renut's renderer looks them up. The installer has to read them from the player's shaders.vpp_xbox2 and
+misc.vpp_xbox2, as Katamari's does from its archives (tools/katamari_shader_files.py).
 
 ## Play test on the emulated GPU (2026-12-20)
 
@@ -195,3 +227,33 @@ Y "Begin game" on Player Creation, START for the tutorial boxes) with `--input_s
   rotates (play5.1.log). Harmless so far; quieten it or pass --gpu_allow_invalid_fetch_constants=true if it gets in
   the way.
 - Frame rate not measured: the emulated GPU logs none.
+
+## Frame rate setting (2026-12-20)
+
+`saintsrow_frame_rate` ("30" the default, "60", any number, "Unlocked"; app/src/saintsrow_frame_rate.cpp): a hook on
+Frame_Limit (sub_8262FFE0) sets the limiter's floor (FrameTimeMin 0x827AA6D8) before each frame. Above 30, in-game
+cutscenes (CutsceneOn 0x8370D991) still step in whole 1/30 s ticks: frames between ticks step by 1e-6 s and their time
+goes to the next tick, so cutscenes keep to their audio (SaintsRow-XEXRecomp's approach, without its interpolation).
+Generated code called Frame_Limit as `__imp__sub_8262FFE0`; tools/direct_calls.py --redo routes it through the hook
+once the address is in app/src. A log line every 10 s gives the game's frames a second.
+
+PC test, emulated GPU, the same scripted route (menu, opening cutscene, Mission Beach), 260 s each (out/pc_runs/fps_*):
+
+| setting | menus | cutscene and play | game time per 10 s |
+| --- | --- | --- | --- |
+| 30 | 64 (the game's own 1/120 s floor) | 22-30 | 10.0-10.1 s |
+| 60 | 38 | 24-47, frames held between ticks counted | 10.0 s |
+| Unlocked | 769 | 21-47 | 10.0 s |
+
+The floor works and game time stays real time at every setting; the in-game rate is the emulated GPU's limit on this
+PC, not the setting's. No crash in any run. Measuring 60 needs Renut's renderer (or the console). The emulated GPU is
+not used for testing from here on.
+
+`saintsrow_skip_cutscenes` (testing, off; app/src/saintsrow_skip_cutscenes.cpp): every Bink movie refused (Movie_Play
+sub_821FB318) and every in-game cutscene ended 30 frames after it starts by the game's own Cutscene_End (sub_821F9700).
+Built, not run yet.
+
+Switch defaults (app/saintsrow_switch_defaults.toml): `banjo_renut_upscale_filter = 6` (MAKO Scaler) and
+`renut_lsfg_mode = 1` (LSFG frame generation, 30 real frames and 60 shown, over the game's own 30 cap). LSFG needs the
+shader cache the player prepares from their own Lossless.dll; without it, it says so and stays off. Both act only on
+Renut's renderer.

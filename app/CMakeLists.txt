@@ -549,6 +549,8 @@ set(RENUT_SOURCES
     src/renut_branch_thunks.cpp  # port 688: the `b target` thunks tools/branch_thunks.py lists (nothing without its .inc)
     src/katamari_keys.cpp
     src/saintsrow_hooks.cpp  # saintsrow-nx: the code generator's mid-function hooks (app/config/renut_hooks.toml)
+    src/saintsrow_frame_rate.cpp  # saintsrow-nx: the frame rate limit (saintsrow_frame_rate)
+    src/saintsrow_skip_cutscenes.cpp  # saintsrow-nx: saintsrow_skip_cutscenes (testing)
     src/game_menu.cpp  # blur-nx (2026-11-18): the game menu (A+B+X+Y+L+R on the Switch, F8 on the PC)
     src/gamer_picture.cpp  # pokersmash-nx (2026-11-25): the gamer picture from a Switch user's icon (keys off here)
     src/shader_prep_screen.cpp  # S4ep2-XBLA-nx: the "Preparing shaders" screen (s4ep2_prepare_shaders_list)
