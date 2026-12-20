@@ -1,0 +1,8 @@
+# Prefetch rules (tools/prefetch_ahead.py), found by tools/prefetch_tune.py on a trace of this game.
+# T14 (the redesign table, 2026-12-17/18; tools/prefetch_ahead.py kind `run`, rex/runahead.h): the run-ahead helper's rules, an array
+# element loaded by an induction variable, its entries 2 + 12 (memory_runahead_skip_add) and on ahead read as guest pointers and the
+# lines at the offsets behind them asked for into the L2 by a helper thread on core 3. Only in a build with CMake RENUT_RUNAHEAD (OFF):
+# without it these lines make no code. 39 of agent G's 64: the 25 whose entries were pointers in under 10 % of their peeks on the
+# console (55 % of the peeks for 0.4 % of the lines) left out; the helper drops such a rule by itself too (memory_runahead_auto_drop).
+# Console (A/B 660 with the posts, 2026-12-18): main thread -2.61 %; the helper 3.4 % of core 3.
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.

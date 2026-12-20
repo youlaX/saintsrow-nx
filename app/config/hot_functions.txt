@@ -1,0 +1,6 @@
+# renut-ultimate (game-code idea 67, tools/hot_layout.py --make-list-pgo): the generated functions the PGO run
+# of pgo-inplace entered (the 1.0.2 console run), the busiest first until 99.9 % of the activity
+# of those that are not copies: 1865 of 9690.
+# Port 979 (2026-12-19): 47 names taken out that are machine copies now (app/src/cpu/hot/localized*.txt: in place their
+# originals never run; tools/tests/hot_layout_pgo_test.py). 1818 names.
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.

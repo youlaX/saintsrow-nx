@@ -1,0 +1,6 @@
+# Port 798: groups of the prefetch rules (prefetch_ahead.txt) for the in-run A/B of a RENUT_PREFETCH_AB build: group g is
+# A/B target 629 + g (banjo_renut_ab_targets). "<group 1-10> <address> ...": a rule's guest load. Trail and fan rules are
+# never grouped (the trail judge, port 793, weighs them). Ordered by their prefetches' share of Katamari's main-thread
+# samples on the console (2026-12-15, run S1_S6a: 7.3 % of the thread on prfm).
+# every other rule that is no trail or fan
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.

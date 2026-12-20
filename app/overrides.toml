@@ -1,0 +1,6 @@
+# saintsrow-nx: function boundaries found by the analysis tools (tools/pointer_fixpoint.py, tools/runtime_gap_resolver.py),
+# jump tables (tools/switch_check.py) and callbacks built in code (tools/built_ptr_scan.py), each with its evidence.
+# Hand-written entries with their reasons are in config/renut_funcs.toml. Beautiful Katamari's were removed 2026-12-20.
+indirect_calls = []
+
+[functions]

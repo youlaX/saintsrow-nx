@@ -1,0 +1,12 @@
+# katamari-nx: indirect call promotions. renut-ultimate (2026-12-09, game-code ideas 62 and 74; docs/game-code-ideas.md).
+# Idea 62: from a PC census of Beautiful Katamari (240 s from boot: title, menus, attract). Idea 74: merged with the
+# censuses of the build that has those promotions (b1attract: 600 s of title and attract demos, 361 million indirect
+# calls; b1verify, b1census, b1census2: boot and menus), which see only the calls the guards do not catch: every old
+# promotion stays, a site the new censuses show gets their targets after its own (three at most; 21 added), and 700
+# sites only they show are added (tail sites from 1000 included, game-code idea 63). tools/indirect_calls.py --promote
+# turns each into a guarded direct call; the guard compares the target, so the list only has to be good, not complete.
+# Idea 112 (2026-12-10): the census of pass 3's build (b3census, 300 s of attract demos, 34 million calls the guards
+# missed) at a 90 percent bar for two or three targets (tools/indirect_promotions.py --min-single 90): 10 sites added,
+# 7 targets added to old sites (their guards catch 28.9 percent of those calls).
+# <function> <site> <target> [<target2> [<target3>]]   # where it comes from
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.

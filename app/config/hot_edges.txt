@@ -1,0 +1,4 @@
+# renut-ultimate (game-code idea 71, tools/pgo_hot_edges.py): from the PGO run of pgo-inplace (the 1.0.2 console run):
+# the leaves of 13-128 guest instructions with at least 0.01 % of its arc activity, and each direct caller
+# in another file that it entered (tools/inline_leaves.py --hot). caller callee
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.

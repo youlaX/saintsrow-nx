@@ -1,0 +1,43 @@
+# saintsrow-nx (Saints Row, title 545107D1, media 24367742, base 0.0.0.1) - ReXGlue codegen configuration.
+# The project keeps banjo-nx's internal name "renut" (generated/renut_*.h, the renut / renut_recomp targets,
+# out/renut_image.bin) so the base's CMake, post-codegen passes and renderer glue work unchanged; the NRO and the SD
+# folder are saintsrow-nx.
+
+includes = [
+"config/renut_funcs.toml",
+"config/renut_hooks.toml",
+"overrides.toml",
+]
+
+# Codegen keys that need no per-game audit (they change how the C++ is written, not what the guest sees; the base's
+# katamari-nx renut_config.toml carries the reasoning and the console measurements for each):
+cr_as_local = true
+ctr_as_local = true
+xer_as_local = true
+reserved_as_local = true
+skip_msr = true
+dform_disp_split = true
+fctiwz_inline = true
+fcti_inline = true
+dcbt_prefetch = true
+rotate_word_shifts = true
+fp_compares_modeless = true
+fp_mode_lookahead = true
+fp_mode_lookahead_past_branch = true
+fp_copy_pairs = true
+fp_copy_forwarding = true
+div_inline = true
+fp_moves_modeless = true
+
+# The register "diet" keys (non_volatile_as_local, elide_lr_stores, non_argument_as_local) are a large CPU saving on
+# ARM but each needs this game's own audit first (tools/read_before_write.py, tools/non_argument_audit.py with Saints
+# Row's longjmp as --noreturn, and the setjmp / longjmp addresses below). They stay off until that audit is written
+# down in docs/saintsrow-notes.md.
+# setjmp_address = 0x????????
+# longjmp_address = 0x????????
+
+project_name = "renut"
+file_path = "assets/default.xex"
+out_directory_path = "generated"
+
+[functions]

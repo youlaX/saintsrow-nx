@@ -1,0 +1,2 @@
+# Stores that mostly find their value in place (tools/silent_stores.py), from a cache census of this game.
+# saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.
