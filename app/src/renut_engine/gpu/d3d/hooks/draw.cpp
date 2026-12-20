@@ -751,10 +751,10 @@ BANJO_RENUT_UNHOOKED_HOOK(sub_821E17C0, D3DDevice_EndTiling_hook);  // D3DDevice
 // the targets at TilingSurfaces +0x31B0, where the zones put N&B's fields; the game calls it at 0x8271E62C) and
 // EndTiling (sub_824F0150: sig 0.66/0.36, resolves through Resolve sub_824F12B8; called at 0x8272F2E0..0x8272F384),
 // with their full arguments read from the registers (the float argument takes r8's place: ClearStencil is r9).
-BANJO_RENUT_UNHOOKED_HOOK_RAW(sub_824EFBC8) {  // saintsrow-nx: Katamari sub_824EFBC8; not placed
+BANJO_RENUT_HOOK_RAW(sub_825D9368) {  // saintsrow-nx: Katamari sub_824EFBC8; hand map: D3DDevice_BeginTiling, the full form as Katamari's: r4 flags, r5 count (kept at +12488), r6 rects, r7 colour, f1 Z, r9 stencil (SaintsRow-XEXRecomp's D3DDevice_BeginTiling handler reads the same)
   BeginTilingImpl(ctx.r3.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, ctx.r4.u32, float(ctx.f1.f64), ctx.r9.u32);
 }
-BANJO_RENUT_UNHOOKED_HOOK_RAW(sub_824F0150) {  // saintsrow-nx: Katamari sub_824F0150; not placed
+BANJO_RENUT_HOOK_RAW(sub_825D9778) {  // saintsrow-nx: Katamari sub_824F0150; hand map: D3DDevice_EndTiling, the full form as Katamari's: r4 resolve flags, r5 rects, r6 texture, r7 colour, f1 Z, r9 stencil, r10 parameters (SaintsRow-XEXRecomp's handler reads the same)
   ctx.r3.u64 = EndTilingImpl(ctx.r3.u32, true, ctx.r4.u32, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32, float(ctx.f1.f64),
                              ctx.r9.u32, ctx.r10.u32);
 }

@@ -112,7 +112,8 @@ using namespace renut::gpu;
 // Kernel exports the device code uses.
 // katamari-nx: Beautiful Katamari's GetCurrentThreadId is sub_824C1C10 (`lwz r11,256(r13); lwz r3,332(r11); blr`,
 // N&B's rex_GetCurrentThreadId 0x8220F1E0 byte for byte).
-REX_IMPORT(__imp__sub_824C1C10, GuestGetCurrentThreadId, u32());
+// saintsrow-nx (2026-12-20): Saints Row's is sub_827166C0, the same three instructions (D3D's waits call it).
+REX_IMPORT(__imp__sub_827166C0, GuestGetCurrentThreadId, u32());
 REX_IMPORT(__imp__RtlInitializeCriticalSection, RtlInitializeCriticalSection, void(u32));
 REX_IMPORT(__imp__KeQueryPerformanceFrequency, KeQueryPerformanceFrequency, u32());
 REX_IMPORT(__imp__KeGetCurrentProcessType, KeGetCurrentProcessType, u32());
@@ -474,6 +475,7 @@ void UninitializeDevice(native::Device d) {
 //     IDirect3DDevice9 **ppReturnedDeviceInterface)   [0x82634990]
 // N&B creates two: type 1 (the title's rendering device) and type 2 (D3D's
 // own no-hardware device, which N&B keeps alongside).
+u32 SetUpDevice(u32 game_device_va, u32 device_type, u32 behavior_flags, u32 present_parameters);
 u32 Direct3D_CreateDevice_hook(u32 /*adapter*/, u32 device_type, u32 /*unused*/,
                                u32 behavior_flags, u32 present_parameters,
                                mapped_u32 out_device) {
@@ -484,10 +486,22 @@ u32 Direct3D_CreateDevice_hook(u32 /*adapter*/, u32 device_type, u32 /*unused*/,
 #endif
   if (out_device)
     *out_device = 0u;
+  const u32 device_va = SetUpDevice(0, device_type, behavior_flags, present_parameters);
+  if (!device_va)
+    return kE_OUTOFMEMORY;
+  if (out_device)
+    *out_device = device_va;
+  return 0;  // S_OK
+}
 
+// saintsrow-nx (2026-12-20): Renut's device setup, on a block of its own (device_va 0: Direct3D_CreateDevice) or on
+// the block the game allocated itself (Saints Row's graphics init 82646190 allocates and clears the title device and
+// calls the hardware init 825E25B0 directly; only its no-hardware device goes through Direct3D_CreateDevice).
+// Returns the device, or 0.
+u32 SetUpDevice(u32 game_device_va, u32 device_type, u32 behavior_flags, u32 present_parameters) {
   // Every D3D object the renderer creates from here on lives in this heap.
   if (!records::Init())
-    return kE_OUTOFMEMORY;
+    return 0;
 
   // The device, its side buffer and fence word share one block of our own
   // guest memory (64 KiB aligned, so each part keeps its 0x80 alignment).
@@ -504,18 +518,20 @@ u32 Direct3D_CreateDevice_hook(u32 /*adapter*/, u32 device_type, u32 /*unused*/,
   }
   if (!block_va)
     block_va = records::AllocPhysicalBlock(kBlockSize);
-  const u32 device_va = block_va;
-  const u32 side_buffer_va = block_va ? device_va + d3d::kDeviceAllocSize : 0;
-  const u32 fence_va = block_va ? device_va + kFenceOffset : 0;
+  // The game's own device: our block keeps only the side buffer and fence word (its device part goes unused).
+  const u32 device_va = game_device_va ? game_device_va : block_va;
+  const u32 side_buffer_va = block_va ? block_va + d3d::kDeviceAllocSize : 0;
+  const u32 fence_va = block_va ? block_va + kFenceOffset : 0;
   if (!g_ring_sink)
     g_ring_sink = records::AllocPhysicalBlock(RingSinkSize());
   if (!g_ring_data)
     g_ring_data = records::AllocPhysicalBlock(kRingDataSize);
   if (!device_va || !g_ring_sink || !g_ring_data) {
     RGPU_ERROR("Direct3D_CreateDevice: guest allocation failed");
-    return kE_OUTOFMEMORY;
+    return 0;
   }
-  std::memset(GuestPtr<u8>(device_va), 0, kBlockSize);
+  std::memset(GuestPtr<u8>(block_va), 0, kBlockSize);
+  // The game's own device: 82646190 cleared its 0x5000 bytes (its block is no larger once aligned).
   std::memset(GuestPtr<u8>(g_ring_sink), 0, RingSinkSize());
 
   const native::Device d = native::DeviceAt(device_va);
@@ -551,7 +567,7 @@ u32 Direct3D_CreateDevice_hook(u32 /*adapter*/, u32 device_type, u32 /*unused*/,
   XenonGpuInitialize(d);
   if (title_device && !InitializeTitleDevice(d, present_parameters)) {
     RGPU_ERROR("Direct3D_CreateDevice: InitializePresentationParameters failed");
-    return kE_OUTOFMEMORY;
+    return 0;
   }
   InitializeApiState(d);
   if (title_device)
@@ -564,12 +580,17 @@ u32 Direct3D_CreateDevice_hook(u32 /*adapter*/, u32 device_type, u32 /*unused*/,
   else
     native::TrackDeviceTouches(device_va);  // banjo-nx (2026-10-26, banjo_renut_tags): a recording device
 
-  if (out_device)
-    *out_device = device_va;
   if (title_device)
     Video::SetGuestDevice(device_va);
   RGPU_INFO("Guest D3D device (type {}) created at {:#010x}", device_type, device_va);
-  return 0;  // S_OK
+  return device_va;
+}
+
+// saintsrow-nx (2026-12-20): BOOL D3D::CDevice hardware init (825E25B0, r3 the device 82646190 allocated and cleared,
+// r4 its D3DPRESENT_PARAMETERS; the caller stored the behaviour flags at +0x4FD8 first). Renut's setup in its place.
+u32 D3D_CDevice_InitializeHardware_hook(u32 device_va, u32 present_parameters) {
+  const u32 behavior_flags = LoadGuestU32(device_va + d3d::kDeviceOffsetBehaviorFlags);
+  return SetUpDevice(device_va, 1, behavior_flags, present_parameters) ? 1 : 0;
 }
 
 // ULONG D3DDevice_Release(D3DDevice*) [0x82634AE8]
@@ -1569,23 +1590,43 @@ BANJO_RENUT_UNHOOKED_HOOK(sub_8263D4B8, D3DResource_GetDevice_hook);  // D3DReso
 BANJO_RENUT_UNHOOKED_HOOK(sub_82BC8078, D3D_IsFusion_hook);  // D3D_IsFusion  // katamari-nx: not hooked (signature too weak or ambiguous (sub_824903A8 0.56, next 0.43))
 BANJO_RENUT_HOOK(sub_825D0760, D3DDevice_SetGammaRamp_flags_hook);  // D3DDevice_SetGammaRamp  // katamari-nx: N&B sub_82636F48, D3DDevice_SetGammaRamp: InitializePresentationParameters calls it, then SetPWLGamma, in N&B's order; sig 0.63 for both  // saintsrow-nx: Katamari sub_824DE218; hand map: D3DDevice_SetGammaRamp (SaintsRow-XEXRecomp names it; the options' brightness): reads r3 device and r5 ramp, not r4, the three-argument form of the _flags handler
 BANJO_RENUT_UNHOOKED_HOOK(sub_824DE2F8, D3DDevice_SetPWLGamma_flags_hook);  // D3DDevice_SetPWLGamma  // katamari-nx: N&B sub_82637018, D3DDevice_SetPWLGamma: as above  // saintsrow-nx: Katamari sub_824DE2F8; not placed
+BANJO_RENUT_HOOK(sub_825E25B0, D3D_CDevice_InitializeHardware_hook);  // saintsrow-nx: the title device's init (82646190 calls it directly)
 BANJO_RENUT_HOOK(sub_825DAB58, Direct3D_CreateDevice_hook);  // Direct3D_CreateDevice  // katamari-nx: N&B sub_82634990, Direct3D_CreateDevice: allocates the 0x5700 device (li r3,22272 / 128 alignment, sub_824D0240), calls the device init sub_824E18D0 (XenonGpu_Initialize, InitializePresentationParameters, InitializeApiState); sig 0.39 because N&B inlines that init  // saintsrow-nx: Katamari sub_824D0598; hand map: Direct3D_CreateDevice: the game's graphics init (sub_82646190) calls it once; allocates the device (li r3,20608, aligned to 128, memset 0x5000 bytes), checks r4 == 2 (device type), stores r6 (behaviour flags) at +20440, runs 825E2828 (InitializeApiState's caller), 825E28E0 and 825E25B0, returns the device through r8
 BANJO_RENUT_UNHOOKED_HOOK(sub_824D0368, D3DDevice_Release_hook);  // D3DDevice_Release  // katamari-nx: N&B sub_82634AE8, signature 1.00 (next 0.59)  // saintsrow-nx: Katamari sub_824D0368; not placed
 BANJO_RENUT_HOOK(sub_825DEEE8, D3D_XenonGpu_Initialize_hook);  // D3D_XenonGpu_Initialize  // katamari-nx: N&B sub_8264B748, D3D_XenonGpu_Initialize: called by the device init sub_824E18D0 after the -1 words; sig 0.66/0.23  // saintsrow-nx: Katamari sub_824ED278; hand map: D3D_XenonGpu_Initialize: the value-for-value match of Renut's native XenonGpuInitialize (the -1 qword at +0x2D28, fetch constant types at +0x400 / +0x670, 0x20002000 at +0x283C, 0xFFFFFF at +0x284C, all five tag words -1, 0xE at +0x2A24), then its ring packets; called by both device inits (825E25B0, 825E2828)
 BANJO_RENUT_HOOK(sub_825E1DB0, D3D_InitializeApiState_hook);  // D3D_InitializeApiState  // katamari-nx: N&B sub_82641BC8, D3D_InitializeApiState: called by the device init; reads PresentInterval +13572 and BehaviorFlags +22264; sig 0.58/0.25  // saintsrow-nx: Katamari sub_824E11A0; hand map: D3D_InitializeApiState: builds the render state table's address 0x827AB9B8 and copies its records (153 instructions, Katamari's 154)
 BANJO_RENUT_HOOK(sub_825E2018, D3D_InitializePresentationParameters_hook);  // D3D_InitializePresentationParameters  // katamari-nx: N&B sub_82641EA8, D3D_InitializePresentationParameters: makes the auto surfaces (+14800..14808) with CreateTexture / CreateSurface; sig 0.65/0.27  // saintsrow-nx: Katamari sub_824E1408; hand map: D3D_InitializePresentationParameters: VdQueryVideoMode, then SetRenderTarget and SetDepthStencilSurface on the new surfaces (151 instructions, Katamari's 143)
 BANJO_RENUT_UNHOOKED_HOOK(sub_824E1B50, D3D_CDevice_Uninitialize_hook);  // D3D_CDevice_Uninitialize  // katamari-nx: N&B sub_82642568, D3D_CDevice_Uninitialize: VdShutdownEngines, VdSetGraphicsInterruptCallback; sig 0.40/0.26  // saintsrow-nx: Katamari sub_824E1B50; not placed
-BANJO_RENUT_UNHOOKED_HOOK(sub_824E0298, KickOff_hook);  // D3D_CDevice_KickOff  // katamari-nx: N&B sub_821DFFF0, signature 0.80 (next 0.41)  // saintsrow-nx: Katamari sub_824E0298; not placed
-BANJO_RENUT_UNHOOKED_HOOK(sub_824E0110, KickOffSegment_hook);  // D3D_CDevice_KickOffSegment  // katamari-nx: N&B sub_821DFC08, D3D_CDevice_KickOffSegment: sig 0.71/0.31; CommandBuffer +13492, InKickOff +13216 as the zones say  // saintsrow-nx: Katamari sub_824E0110; not placed
-BANJO_RENUT_UNHOOKED_HOOK(sub_824E04B0, BeginRingBig_hook);  // D3D_CDevice_BeginRingBig  // katamari-nx: N&B sub_821C7360, D3D_CDevice_BeginRingBig: sig 0.67/0.32  // saintsrow-nx: Katamari sub_824E04B0; not placed
+BANJO_RENUT_HOOK(sub_825D38C0, KickOff_hook);  // D3D_CDevice_KickOff  // katamari-nx: N&B sub_821DFFF0, signature 0.80 (next 0.41)  // saintsrow-nx: Katamari sub_824E0298; hand map: D3D_CDevice_KickOff: skips while InKickOff (+12960 = 0x32A0) is set, closes the segment (825D33B8, 825D3800, KickOffSegment 825D3660), may wait for the fence before last (BlockOnFence 825D39A8) and returns the ring pointer +40; the inline ring checks of 94 functions call it when the ring passes +48 (SaintsRow-XEXRecomp's D3D_MakeSpace)
+BANJO_RENUT_HOOK(sub_825D3660, KickOffSegment_hook);  // D3D_CDevice_KickOffSegment  // katamari-nx: N&B sub_821DFC08, D3D_CDevice_KickOffSegment: sig 0.71/0.31; CommandBuffer +13492, InKickOff +13216 as the zones say  // saintsrow-nx: Katamari sub_824E0110; hand map: D3D_CDevice_KickOffSegment: ends the segment that starts at +13528 at the ring pointer, adds it to the command buffer's list while one is recorded (+13160), else hands it on (825D3800) and starts the next (825D2F70); called by KickOff and EndCommandBuffer
+BANJO_RENUT_HOOK(sub_825D28F0, BeginRingBig_hook);  // D3D_CDevice_BeginRingBig  // katamari-nx: N&B sub_821C7360, D3D_CDevice_BeginRingBig: sig 0.67/0.32  // saintsrow-nx: Katamari sub_824E04B0; hand map: D3D_CDevice_BeginRingBig: (device, count): kicks when ring +40 plus count dwords passes the limit +44, then 825D2F70 for a block that still does not fit; returns the ring pointer (26 instructions, Katamari's 26)
 BANJO_RENUT_UNHOOKED_HOOK(sub_8255A200, BeginRingManual_hook);  // D3D_CDevice_BeginRingManual  // katamari-nx: N&B sub_82A6DD88, signature 1.00 (next 0.46)  // saintsrow-nx: Katamari sub_8255A200; not placed
-BANJO_RENUT_UNHOOKED_HOOK(sub_824DF3F0, RingBufferDeviceAllocate_hook);  // D3D_RingBufferDeviceAllocate  // katamari-nx: N&B sub_821FC4B8, D3D_RingBufferDeviceAllocate: sig 0.61/0.31  // saintsrow-nx: Katamari sub_824DF3F0; not placed
+BANJO_RENUT_HOOK(sub_825D2BC8, RingBufferDeviceAllocate_hook);  // D3D_RingBufferDeviceAllocate  // katamari-nx: N&B sub_821FC4B8, D3D_RingBufferDeviceAllocate: sig 0.61/0.31  // saintsrow-nx: Katamari sub_824DF3F0; hand map: D3D_RingBufferDeviceAllocate: (device, flags 1 / 2, pSize, alignment), the ring buffer's allocator, reads and writes the ring list words +13504..+13528 and the size through r5 (129 instructions, Katamari's 129)
 BANJO_RENUT_UNHOOKED_HOOK(sub_821FC318, AllocateInlineData_hook);  // D3D_CDevice_AllocateInlineData  // katamari-nx: not hooked (signature too weak or ambiguous (sub_824DFF98 0.38, next 0.31))
 BANJO_RENUT_UNHOOKED_HOOK(sub_824E05E8, D3DDevice_SetRingBufferParameters_hook);  // D3DDevice_SetRingBufferParameters  // katamari-nx: N&B sub_82640090, D3DDevice_SetRingBufferParameters: the VdInitializeRingBuffer caller; sig 0.70/0.21  // saintsrow-nx: Katamari sub_824E05E8; not placed
 BANJO_RENUT_HOOK(sub_825E54A8, D3DDevice_Swap_hook);  // D3DDevice_Swap  // katamari-nx: N&B sub_822554F8, D3DDevice_Swap: the only VdSwap caller; sig 0.53/0.26  // saintsrow-nx: Katamari sub_824E8E90; D3DDevice_Swap in SaintsRow-XEXRecomp config/game.toml
 BANJO_RENUT_UNHOOKED_HOOK_SHARED(sub_82640818, D3DDevice_BeginCommandBuffer_hook);  // D3DDevice_BeginCommandBuffer  // katamari-nx: not hooked (D3DDevice_BeginCommandBuffer: no clear counterpart (sig 0.27); census first)
 BANJO_RENUT_UNHOOKED_HOOK(sub_82640DE8, D3DDevice_EndCommandBuffer_hook);  // D3DDevice_EndCommandBuffer  // katamari-nx: not hooked (D3DDevice_EndCommandBuffer: no clear counterpart (sig 0.49/0.48))
 BANJO_RENUT_UNHOOKED_HOOK_SHARED(sub_821F1A78, D3DDevice_RunCommandBuffer_hook);  // D3DDevice_RunCommandBuffer  // katamari-nx: not hooked (D3DDevice_RunCommandBuffer: no clear counterpart (sig 0.50/0.48))
+// saintsrow-nx (2026-12-20): Saints Row records command buffers (the base pass's recorders, SaintsRow-XEXRecomp's
+// Recording_Begin / Recorder_Run). Its BeginCommandBuffer (825D9C40: r3 device, r4 buffer; fence +8, flags +108,
+// inherited tags +24, allocator +164 / +168 / +172 as Renut's kBuffer* say) and EndCommandBuffer (825DA050) run as the
+// game's own, which keep the buffer's segments in this XDK's form; Renut records the draws between them and runs them
+// at RunCommandBuffer (825DA380: r3 device, r4 buffer), which replaces the game's.
+REX_EXTERN(__imp__sub_825D9C40);
+REX_EXTERN(__imp__sub_825DA050);
+BANJO_RENUT_HOOK_RAW(sub_825D9C40) {  // D3DDevice_BeginCommandBuffer
+  const u32 device_va = ctx.r3.u32, buffer = ctx.r4.u32;
+  FlushDeferredVertices(device_va);
+  __imp__sub_825D9C40(ctx, base);
+  if (buffer)
+    BeginRecording(device_va, buffer);
+}
+BANJO_RENUT_HOOK_RAW(sub_825DA050) {  // D3DDevice_EndCommandBuffer
+  FlushDeferredVertices(ctx.r3.u32);
+  __imp__sub_825DA050(ctx, base);
+}
+BANJO_RENUT_HOOK(sub_825DA380, D3DDevice_RunCommandBuffer_hook);  // D3DDevice_RunCommandBuffer (SaintsRow-XEXRecomp's name)
 BANJO_RENUT_HOOK(sub_825D39A8, BlockOnFence_hook);  // D3D_CDevice_BlockOnFence  // katamari-nx: N&B sub_8225D370, D3D_CDevice_BlockOnFence: sig 0.55/0.32  // saintsrow-nx: Katamari sub_824DFC48; hand map: D3D_CDevice_BlockOnFence: r3 device, r4 fence, r5 type; compares against the completion word through +10768 and the fence tag +10780, kicks (825D38C0) and waits (825DAA80, which SaintsRow-XEXRecomp names "a turn of BlockOnFence 825D39A8's wait")
-BANJO_RENUT_UNHOOKED_HOOK(sub_824D0290, CBlocker_Check_hook);  // D3D_CBlocker_Check  // katamari-nx: N&B sub_82634740, D3D_CBlocker_Check: sig 0.66/0.26  // saintsrow-nx: Katamari sub_824D0290; not placed
-BANJO_RENUT_UNHOOKED_HOOK(sub_824E03D0, IsFencePending_hook);  // D3DDevice_IsFencePending  // katamari-nx: N&B sub_8225D468, D3DDevice_IsFencePending: sig 0.71/0.47  // saintsrow-nx: Katamari sub_824E03D0; not placed
+BANJO_RENUT_HOOK(sub_825DAA80, CBlocker_Check_hook);  // D3D_CBlocker_Check  // katamari-nx: N&B sub_82634740, D3D_CBlocker_Check: sig 0.66/0.26  // saintsrow-nx: Katamari sub_824D0290; hand map: D3D_CBlocker_Check: one turn of a GPU wait (eight db16cyc), 1 to go on, 0 after 5000 ms without progress (it then dumps the GPU, 825DED70); SaintsRow-XEXRecomp's D3D_WaitForGpu (53 instructions, Katamari's 53)
+BANJO_RENUT_HOOK(sub_825D3D30, IsFencePending_hook);  // D3DDevice_IsFencePending  // katamari-nx: N&B sub_8225D468, D3DDevice_IsFencePending: sig 0.71/0.47  // saintsrow-nx: Katamari sub_824E03D0; hand map: D3DDevice_IsFencePending: (fence) on the device through VdGlobalDevice (import word 0x82000658); kicks when the fence is the current tag (+10780), then compares it with the completed word through +10768 (30 instructions, Katamari's 30)
