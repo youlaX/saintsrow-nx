@@ -115,3 +115,41 @@ recompiler (TGP482/Xbox360XEX-Recomp): a second reference for game fixes and the
 - Boot: `powershell -File tools/run_pc.ps1 -Seconds 90 -Name boot2 -Visible -Extra "--banjo_renderer=emulated
   --gpu_plugin=xenos --gpu_backend=vulkan"` reaches the main menu with its live 3D city scene (30 s) and plays the
   attract video when idle (75 s). No error lines in the log. No Saints Reborn override was needed to get this far.
+
+## Renut's renderer at Saints Row's addresses (started 2026-12-20)
+
+`python tools/renut_hook_remap_saintsrow.py --names <SaintsRow-XEXRecomp>/config/game.toml` rewrites the hook table
+(app/src/renut_engine/gpu/d3d/hooks/*.cpp) from Katamari's addresses; idempotent; each line keeps its Katamari
+address in a `saintsrow-nx: Katamari sub_X; <evidence>` note. Hand entries: tools/renut_hook_map_saintsrow.txt.
+State now: 226 of 323 placed (206 state accessors, 14 by SaintsRow-XEXRecomp's names, 6 by hand), 97 not placed
+(BANJO_RENUT_UNHOOKED_*: registered nowhere), 0 clashes. `KATAMARI_RENUT_HOOKS` stays OFF until the work below is done.
+
+- The state table. D3D_InitializeApiState (sub_825E1DB0) copies {getter, setter, default} records from 0x827AB9B8,
+  116 of them. Slots 10..95 are render states in Renut's numbering: each default is the XDK's documented one
+  (ZEnable 1, ZFunc LESSEQUAL 3, CullMode CCW 6, AlphaFunc / StencilFunc ALWAYS 7, PointSizeMax 64.0, ColorWriteEnable
+  0xF, PrimitiveResetIndex 0xFFFF, the guard bands 2.0 and the discard bands 1.0, AlphaToMaskOffsets 0x87), and each
+  getter reads its own device field. Slots 96..115 are the 20 sampler states in Renut's order: each getter indexes
+  the per-sampler fetch constant (r4 * 24 + 1024); BorderColor reads its word 5, the three Z-filter states are bits
+  of one byte, VGradientExpBias is read signed. Renut's render states 96..100 (HiZEnable, HiZWriteEnable, LastPixel,
+  LineWidth, Buffer2Frames) do not exist in this XDK. Slots 0..9 and the Wrap10..15 getters are the shared stubs
+  0x825CDAA0 / 0x826BA8E0 and are not hooked.
+- The link order holds: the 220 hooks placed first kept Katamari's relative order but for 5 inversions, so a missing
+  function lies between its placed neighbours.
+- By hand (evidence in the map file): Direct3D_CreateDevice 825DAB58, D3D_XenonGpu_Initialize 825E25B0,
+  D3D_InitializeApiState 825E1DB0, D3D_InitializePresentationParameters 825E2018, D3DDevice_Present 825E5B30,
+  D3DDevice_SetGammaRamp 825D0760 (three-argument form, r4 unread).
+- tools/hook_arg_audit.py: Resolve never reads r8 (DestLevel) here, so its hook takes D3DDevice_Resolve_nolevel_hook
+  (draw.cpp; level 0). Read and fine: DrawVerticesUP passes r4 on to BeginVertices; ClearF takes the stencil in r8
+  after the float's slot, as SaintsRow-XEXRecomp's handler does; CreateDevice's handler ignores r3 / r5 as the guest
+  does; XenonGpu_Initialize also gets the presentation parameters in r4, which Renut's handler does not need.
+
+Still to do before the hooks go on:
+1. Device layout (app/src/renut_engine/gpu/d3d/d3d.h is Katamari's): this XDK's device is 0x5000 bytes (CreateDevice:
+   li r3,20608 then memset 0x5000), one call table of 116 render+sampler states instead of 101 + 20, the fetch
+   constants at 0x400 (Katamari 0x480), the behaviour flags at +20440 (Katamari 22264). The getters above give most
+   of the packet fields; the delta layout guard checks the rest at run time.
+2. The 97 hooks not placed, by link-order window and what each does: SetTexture, SetStreamSource, SetIndices,
+   SetVertexDeclaration, SetVertexShader, SetPixelShader, the Create* and Lock / Unlock functions, Clear, the ring
+   functions (KickOff, BeginRingBig / Manual, BlockOnFence), InsertCallback, among them.
+3. The shaders: a dump from packfiles/shaders.vpp_xbox2 (and any other packfile with containers) into
+   out/renut_shader_dump.

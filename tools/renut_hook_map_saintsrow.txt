@@ -1,0 +1,9 @@
+# saintsrow-nx (2026-12-20): Renut's hooks placed by hand in Saints Row (XDK 2.0.3215), read first by
+# tools/renut_hook_remap_saintsrow.py. One line per hook: Beautiful Katamari's address of the hook, Saints Row's address
+# (or - to leave it unhooked), the evidence.
+sub_824DE218 825D0760 D3DDevice_SetGammaRamp (SaintsRow-XEXRecomp names it; the options' brightness): reads r3 device and r5 ramp, not r4, the three-argument form of the _flags handler
+sub_824D0598 825DAB58 Direct3D_CreateDevice: the game's graphics init (sub_82646190) calls it once; allocates the device (li r3,20608, aligned to 128, memset 0x5000 bytes), checks r4 == 2 (device type), stores r6 (behaviour flags) at +20440, runs 825E2828 (InitializeApiState's caller), 825E28E0 and 825E25B0, returns the device through r8
+sub_824ED278 825E25B0 D3D_XenonGpu_Initialize: VdInitializeEngines, VdShutdownEngines, VdSetGraphicsInterruptCallback, RtlInitializeCriticalSection, ExRegisterTitleTerminateNotification; called by CreateDevice (158 instructions, Katamari's 116)
+sub_824E11A0 825E1DB0 D3D_InitializeApiState: builds the render state table's address 0x827AB9B8 and copies its records (153 instructions, Katamari's 154)
+sub_824E1408 825E2018 D3D_InitializePresentationParameters: VdQueryVideoMode, then SetRenderTarget and SetDepthStencilSurface on the new surfaces (151 instructions, Katamari's 143)
+sub_824E9428 825E5B30 D3DDevice_Present: SetRenderTarget, Resolve, SetViewport, SetScissorRect, then Swap (75 instructions, Katamari's 76)
