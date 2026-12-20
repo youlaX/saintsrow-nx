@@ -121,7 +121,7 @@ recompiler (TGP482/Xbox360XEX-Recomp): a second reference for game fixes and the
 `python tools/renut_hook_remap_saintsrow.py --names <SaintsRow-XEXRecomp>/config/game.toml` rewrites the hook table
 (app/src/renut_engine/gpu/d3d/hooks/*.cpp) from Katamari's addresses; idempotent; each line keeps its Katamari
 address in a `saintsrow-nx: Katamari sub_X; <evidence>` note. Hand entries: tools/renut_hook_map_saintsrow.txt.
-State now: 226 of 323 placed (206 state accessors, 14 by SaintsRow-XEXRecomp's names, 6 by hand), 97 not placed
+State now: 233 of 323 placed (206 state accessors, 14 by SaintsRow-XEXRecomp's names, 13 by hand), 90 not placed
 (BANJO_RENUT_UNHOOKED_*: registered nowhere), 0 clashes. `KATAMARI_RENUT_HOOKS` stays OFF until the work below is done.
 
 - The state table. D3D_InitializeApiState (sub_825E1DB0) copies {getter, setter, default} records from 0x827AB9B8,
@@ -135,21 +135,63 @@ State now: 226 of 323 placed (206 state accessors, 14 by SaintsRow-XEXRecomp's n
   0x825CDAA0 / 0x826BA8E0 and are not hooked.
 - The link order holds: the 220 hooks placed first kept Katamari's relative order but for 5 inversions, so a missing
   function lies between its placed neighbours.
-- By hand (evidence in the map file): Direct3D_CreateDevice 825DAB58, D3D_XenonGpu_Initialize 825E25B0,
+- By hand (evidence in the map file): Direct3D_CreateDevice 825DAB58, D3D_XenonGpu_Initialize 825DEEE8 (first taken
+  as 825E25B0, which is the hardware device init that calls it: 825DEEE8 does Renut's XenonGpuInitialize store for
+  store, 0x80 lower),
   D3D_InitializeApiState 825E1DB0, D3D_InitializePresentationParameters 825E2018, D3DDevice_Present 825E5B30,
-  D3DDevice_SetGammaRamp 825D0760 (three-argument form, r4 unread).
+  D3DDevice_SetGammaRamp 825D0760 (three-argument form, r4 unread); then SetTexture 825CD488, SetStreamSource
+  825CFF98, SetIndices 825D00C0, SetPixelShader 825D1090, SetVertexShader 825D1350, UnsetAll 825DAC68,
+  CDevice_BlockOnFence 825D39A8, each from the device fields it writes. SetVertexDeclaration is inlined into the
+  game here (only SetFVF 825D14A0 stores the declaration).
 - tools/hook_arg_audit.py: Resolve never reads r8 (DestLevel) here, so its hook takes D3DDevice_Resolve_nolevel_hook
   (draw.cpp; level 0). Read and fine: DrawVerticesUP passes r4 on to BeginVertices; ClearF takes the stencil in r8
   after the float's slot, as SaintsRow-XEXRecomp's handler does; CreateDevice's handler ignores r3 / r5 as the guest
   does; XenonGpu_Initialize also gets the presentation parameters in r4, which Renut's handler does not need.
 
-Still to do before the hooks go on:
-1. Device layout (app/src/renut_engine/gpu/d3d/d3d.h is Katamari's): this XDK's device is 0x5000 bytes (CreateDevice:
-   li r3,20608 then memset 0x5000), one call table of 116 render+sampler states instead of 101 + 20, the fetch
-   constants at 0x400 (Katamari 0x480), the behaviour flags at +20440 (Katamari 22264). The getters above give most
-   of the packet fields; the delta layout guard checks the rest at run time.
-2. The 97 hooks not placed, by link-order window and what each does: SetTexture, SetStreamSource, SetIndices,
-   SetVertexDeclaration, SetVertexShader, SetPixelShader, the Create* and Lock / Unlock functions, Clear, the ring
-   functions (KickOff, BeginRingBig / Manual, BlockOnFence), InsertCallback, among them.
+### The device layout (2026-12-20)
+
+tools/renut_device_layout_saintsrow.txt: Katamari offset -> Saints Row offset for every field found, with the code that
+shows it. The device moves by band: the header 8 bytes lower (no m_Predicated_PendingMask2), the call tables shorter
+(96 render states), the constants and register packets 0x80 lower, the private header (owner thread, fence, flags)
+0x84 lower, the private state 0xF8 lower up to the viewport and 0xFC lower from the scissor rect (PixelShader 0x3090,
+VertexShader 0x3094, Predication 0x30A0). Presentation fields onwards are not mapped yet (PresentInterval is 0x14C
+lower, so the shift grows again). The side buffer is not in this device: 825E25B0 allocates it (4800 bytes) and keeps
+a pointer at +15176.
+
+The dirty tags differ too, which is the bigger job. Saints Row's m_Pending words (from DrawVertices' flush):
+word 0 vertex constants, word 1 pixel constants, word 2 the control packet in bits 0-11 (as Katamari), the fetch
+constants in bits 12-43 (constant n at bit 43-n), the program packet in 44-48 and the surface work in 49-52; word 3
+bool / loop constants in bit 1, the values packet in 2-22, the destination packet in 23-38 (DepthInfo 36, SurfaceInfo
+38), the tessellator packet from 39; word 4 the misc packet in 0-37 and points in 38-45. Katamari keeps the destination
+packet in word 2 (bits 55-60) and the fetch constants in word 3 (bit 31-n). Renut's native D3D (d3d_native_state.cpp)
+marks Katamari's bits in about 134 places, and the game's own inline D3D code marks Saints Row's, so both have to
+agree before the hooks go on.
+
+Still to do before the hooks go on (KATAMARI_RENUT_HOOKS ON):
+1. Move Renut's native D3D to this layout: the 163 offset sites ("katamari-nx: A->B" notes and the off:: table) by the
+   layout file, the 134 Dirty() marks by the tag map above, the 96-entry call tables, the guest data addresses
+   (kRenderStateTable, kFormatTable, kGlobalQwordVa 0x8283A4A0, kVdGlobalDeviceImportSlot, kGameNoLargePagesVa,
+   kHiZOwnerVa) and the presentation fields still marked ? in the layout file.
+2. The 90 hooks not placed: mostly the resource functions (Create* / Lock / Unlock / layout helpers, below 825CD000),
+   the ring functions (KickOff, KickOffSegment, RingBufferDeviceAllocate, IsFencePending), Clear, SetPWLGamma,
+   SetShaderGPRAllocation, SetScreenExtentQueryMode, BlockUntilIdle, InsertCallback. BeginTiling 825D9368, EndTiling
+   825D9778 and BeginCommandBuffer 825D9C40 are known (SaintsRow-XEXRecomp) but their Renut lines carry N&B's
+   addresses, so the remap tool does not see them.
 3. The shaders: a dump from packfiles/shaders.vpp_xbox2 (and any other packfile with containers) into
    out/renut_shader_dump.
+
+## Play test on the emulated GPU (2026-12-20)
+
+Renderer: `--banjo_renderer=emulated --gpu_plugin=xenos` (Renut's native path waits for the work above). Input by the
+SDK's script: `--input_script=12:A,16:A,20:A,24:A,36:Y,40:A,...,172:START,...,204:LSUP@6,...` (A through the menus,
+Y "Begin game" on Player Creation, START for the tutorial boxes) with `--input_script_sticks=280`. The keyboard path
+(mnk_controls) is N&B's and does nothing here.
+
+- Main menu at about 15 s; New Game -> Player Creation (the face model renders and turns) -> the opening cutscene ->
+  the player in Mission Beach with the HUD, the minimap and the mission prompt ("Go meet the Saints") -> walking,
+  climbing, the camera, the pause menu's map. 330 s without a crash (runs play3, play4, play5 in out/pc_runs).
+- The emulated GPU warns about an "invalid" texture fetch constant type about 50 times a second
+  (0000D800 ... and 00000000 ... 0A280000: two samplers the game leaves unset). 16,000 lines in five minutes: the log
+  rotates (play5.1.log). Harmless so far; quieten it or pass --gpu_allow_invalid_fetch_constants=true if it gets in
+  the way.
+- Frame rate not measured: the emulated GPU logs none.
