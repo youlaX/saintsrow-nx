@@ -42,7 +42,7 @@ namespace renut::gpu::native {
 // compares only those. A device without a slot of its own (the title devices, which two threads may use at once, and
 // any past kTouchSlots) marks a sink slot nobody reads, and is compared whole. Writes outside the setters mark their chunks with Touch*; a write nothing
 // marks (the game's own code writing a device field) is what banjo_renut_tags_check finds.
-constexpr u32 kTouchFetchBegin = 0x480, kTouchFetchEnd = 0x780, kTouchTailBegin = 0x2780;
+constexpr u32 kTouchFetchBegin = GAME_OFF(0x480), kTouchFetchEnd = GAME_OFF(0x780), kTouchTailBegin = GAME_OFF(0x2780);
 constexpr u32 kTouchLines = (d3d::kDeviceSnapshotSize + 63) / 64;
 static_assert(kTouchFetchBegin % 64 == 0 && kTouchFetchEnd % 64 == 0 && kTouchTailBegin % 64 == 0);
 struct TouchTable {
@@ -80,7 +80,7 @@ constexpr uint64_t TouchBits(u32 offset, u32 size) {
 // (word 3, bit 31 - n) is its chunks, its texture word and the stream words; any other tag the render state's chunks: the
 // bool and integer constants and the register packets (0x2780-0x2A7F) and the private render state (0x2E00-0x2EFF; on
 // title update 3 0x2E04-0x2F07, its CDevice 4 bytes longer from 0x2AC0 and 8 from 0x2E30).
-constexpr uint64_t kStateTagChunks = TouchBits(0x2780, 0x300) | TouchBits(0x2DF4, 0x108);  // katamari-nx: 0x2E00->0x2DF4
+constexpr uint64_t kStateTagChunks = TouchBits(GAME_OFF(0x2780), 0x300) | TouchBits(GAME_OFF(0x2DF4), GAME_OFF(0x2EF8) + 4 - GAME_OFF(0x2DF4));  // katamari-nx: 0x2E00->0x2DF4
 struct FetchTagTable {
   uint64_t chunks[32];
 };
@@ -527,67 +527,69 @@ inline i64 TruncateToI64(double value) {
 
 // Device fields used by more than one part of the runtime.
 namespace off {
-constexpr u32 Ring = 0x30;                 // m_pRing
-constexpr u32 RingLimit = 0x34;            // m_pRingLimit
-constexpr u32 RingGuarantee = 0x38;        // m_pRingGuarantee
-constexpr u32 PredicatedPending2 = 0x28;   // m_Predicated_PendingMask2
-constexpr u32 SetRenderStateCall = 0x40;   // [101]
-constexpr u32 SetSamplerStateCall = 0x1D4; // [20]
-constexpr u32 GetRenderStateCall = 0x224;  // [101]
-constexpr u32 GetSamplerStateCall = 0x3B8; // [20]
-constexpr u32 TextureFetch = 0x480;        // m_Constants.TextureFetch[26], 24 bytes each
-constexpr u32 VertexFetch = 0x6F0;         // m_Constants.VertexFetch[18], 8 bytes each
-constexpr u32 SurfaceInfo = 0x2880;        // m_DestinationPacket
-constexpr u32 Color0Info = 0x2884;
-constexpr u32 DepthInfo = 0x2888;
-constexpr u32 WindowOffset = 0x28C0;       // m_WindowPacket
-constexpr u32 WindowScissorTL = 0x28C4;
-constexpr u32 WindowScissorBR = 0x28C8;
-constexpr u32 ColorMask = 0x28DC;          // m_ValuesPacket
-constexpr u32 DepthControl = 0x2934;       // m_ControlPacket
-constexpr u32 BlendControl0 = 0x2938;
-constexpr u32 ColorControl = 0x293C;
-constexpr u32 HiControl = 0x2940;
-constexpr u32 ClipControl = 0x2944;
-constexpr u32 ModeControl = 0x2948;
-constexpr u32 BlendControl1 = 0x2958;
-constexpr u32 BlendControl2 = 0x295C;
-constexpr u32 BlendControl3 = 0x2960;
-constexpr u32 FenceCompletion = 0x2A90;    // -> the completed-fence word
-constexpr u32 FenceTag = 0x2A9C;           // the current fence
+constexpr u32 Ring = GAME_OFF(0x30);                 // m_pRing
+constexpr u32 RingLimit = GAME_OFF(0x34);            // m_pRingLimit
+constexpr u32 RingGuarantee = GAME_OFF(0x38);        // m_pRingGuarantee
+#if RENUT_GAME_HAS_PENDING2  // saintsrow-nx: not in the game's device (game_layout.h)
+constexpr u32 PredicatedPending2 = GAME_OFF(0x28);   // m_Predicated_PendingMask2
+#endif
+constexpr u32 SetRenderStateCall = GAME_OFF(0x40);   // [101]
+constexpr u32 SetSamplerStateCall = GAME_OFF(0x1D4); // [20]
+constexpr u32 GetRenderStateCall = GAME_OFF(0x224);  // [101]
+constexpr u32 GetSamplerStateCall = GAME_OFF(0x3B8); // [20]
+constexpr u32 TextureFetch = GAME_OFF(0x480);        // m_Constants.TextureFetch[26], 24 bytes each
+constexpr u32 VertexFetch = GAME_OFF(0x6F0);         // m_Constants.VertexFetch[18], 8 bytes each
+constexpr u32 SurfaceInfo = GAME_OFF(0x2880);        // m_DestinationPacket
+constexpr u32 Color0Info = GAME_OFF(0x2884);
+constexpr u32 DepthInfo = GAME_OFF(0x2888);
+constexpr u32 WindowOffset = GAME_OFF(0x28C0);       // m_WindowPacket
+constexpr u32 WindowScissorTL = GAME_OFF(0x28C4);
+constexpr u32 WindowScissorBR = GAME_OFF(0x28C8);
+constexpr u32 ColorMask = GAME_OFF(0x28DC);          // m_ValuesPacket
+constexpr u32 DepthControl = GAME_OFF(0x2934);       // m_ControlPacket
+constexpr u32 BlendControl0 = GAME_OFF(0x2938);
+constexpr u32 ColorControl = GAME_OFF(0x293C);
+constexpr u32 HiControl = GAME_OFF(0x2940);
+constexpr u32 ClipControl = GAME_OFF(0x2944);
+constexpr u32 ModeControl = GAME_OFF(0x2948);
+constexpr u32 BlendControl1 = GAME_OFF(0x2958);
+constexpr u32 BlendControl2 = GAME_OFF(0x295C);
+constexpr u32 BlendControl3 = GAME_OFF(0x2960);
+constexpr u32 FenceCompletion = GAME_OFF(0x2A90);    // -> the completed-fence word
+constexpr u32 FenceTag = GAME_OFF(0x2A9C);           // the current fence
 // Port 435 (2026-11-30; Theft4-NX's R2: its port had to find these two in SetFence by hand). SetFence's immediate
 // fences: the completion is written only while FenceNoWrite is 0, its second word is FenceRingBits' low 2 bits | m_pRing.
-constexpr u32 FenceNoWrite = 0x5404;       // katamari-nx: 0x541C->0x5404
-constexpr u32 FenceRingBits = 0x3A30;      // katamari-nx: 0x3A48->0x3A30
+constexpr u32 FenceNoWrite = GAME_OFF(0x5404);       // katamari-nx: 0x541C->0x5404
+constexpr u32 FenceRingBits = GAME_OFF(0x3A30);      // katamari-nx: 0x3A48->0x3A30
 static_assert(FenceNoWrite % 4 == 0 && FenceRingBits % 4 == 0, "SetFence reads them as words");
-constexpr u32 CommandBufferTagMask = 0x2AA0;  // Common bits a recorded buffer tracks
-constexpr u32 TilePredication = 0x2AB4;    // SetPredication / SetCommandBufferPredication args
-constexpr u32 RunPredication = 0x2AB8;
-constexpr u32 Flags = 0x2ABC;              // bytes 0x2ABC-0x2ABF, see below
-constexpr u32 Flags1 = 0x2ABD;
-constexpr u32 Flags2 = 0x2ABE;
-constexpr u32 Flags3 = 0x2ABF;
+constexpr u32 CommandBufferTagMask = GAME_OFF(0x2AA0);  // Common bits a recorded buffer tracks
+constexpr u32 TilePredication = GAME_OFF(0x2AB4);    // SetPredication / SetCommandBufferPredication args
+constexpr u32 RunPredication = GAME_OFF(0x2AB8);
+constexpr u32 Flags = GAME_OFF(0x2ABC);              // bytes 0x2ABC-0x2ABF, see below
+constexpr u32 Flags1 = GAME_OFF(0x2ABD);
+constexpr u32 Flags2 = GAME_OFF(0x2ABE);
+constexpr u32 Flags3 = GAME_OFF(0x2ABF);
 // TU3: the fields from 0x2E30 to 0x3390 are 8 bytes further on.
-constexpr u32 ScissorRect = 0x317C;        // SetScissorRect's RECT (katamari-nx: 0x318C->0x317C)
-constexpr u32 IndexBuffer = 0x308C;  // katamari-nx: 0x309C->0x308C
-constexpr u32 RenderTargets = 0x3090;      // [4] (katamari-nx: 0x30A0->0x3090)
-constexpr u32 DepthStencil = 0x30A0;  // katamari-nx: 0x30B0->0x30A0
-constexpr u32 StreamSources = 0x30A4;      // [16] (katamari-nx: 0x30B4->0x30A4)
-constexpr u32 StreamStrides = 0x30E8;      // u8[16], stride / 4 (katamari-nx: 0x30F8->0x30E8)
-constexpr u32 Textures = 0x30F8;           // [26] (katamari-nx: 0x3108->0x30F8)
-constexpr u32 Predication = 0x319C;        // tile predication of the next draws, ~0 none (katamari-nx: 0x31AC->0x319C)
-constexpr u32 RunPredicationState = 0x31A0;  // katamari-nx: 0x31B0->0x31A0
-constexpr u32 PredicationSet = 0x31A4;     // 1 while SetPredication's mask is non-zero (katamari-nx: 0x31B4->0x31A4)
-constexpr u32 TilingSurfaces = 0x31B0;     // the 4 targets and depth BeginTiling bound (katamari-nx: 0x31C0->0x31B0)
-constexpr u32 TileCount = 0x31C4;  // katamari-nx: 0x31D4->0x31C4
-constexpr u32 TileRects = 0x31C8;          // D3DRECT[TileCount] (katamari-nx: 0x31D8->0x31C8)
-constexpr u32 TileOrigins = 0x32B8;        // per tile, x & ~31, y & ~31 (katamari-nx: 0x32C8->0x32B8)
-constexpr u32 TilingExtent = 0x3374;       // widest and tallest tile edge (katamari-nx: 0x3384->0x3374)
-constexpr u32 CommandBuffer = 0x34B4;      // the D3DCommandBuffer being recorded (katamari-nx: 0x34CC->0x34B4)
-constexpr u32 SideBuffer = 0x4140;  // katamari-nx: 0x4158->0x4140
-constexpr u32 AutoDepthStencil = 0x39D0;   // InitializePresentationParameters' surfaces (katamari-nx: 0x39E8->0x39D0)
-constexpr u32 AutoFrontBuffer = 0x39D4;  // katamari-nx: 0x39EC->0x39D4
-constexpr u32 AutoBackBuffer = 0x39D8;  // katamari-nx: 0x39F0->0x39D8
+constexpr u32 ScissorRect = GAME_OFF(0x317C);        // SetScissorRect's RECT (katamari-nx: 0x318C->0x317C)
+constexpr u32 IndexBuffer = GAME_OFF(0x308C);  // katamari-nx: 0x309C->0x308C
+constexpr u32 RenderTargets = GAME_OFF(0x3090);      // [4] (katamari-nx: 0x30A0->0x3090)
+constexpr u32 DepthStencil = GAME_OFF(0x30A0);  // katamari-nx: 0x30B0->0x30A0
+constexpr u32 StreamSources = GAME_OFF(0x30A4);      // [16] (katamari-nx: 0x30B4->0x30A4)
+constexpr u32 StreamStrides = GAME_OFF(0x30E8);      // u8[16], stride / 4 (katamari-nx: 0x30F8->0x30E8)
+constexpr u32 Textures = GAME_OFF(0x30F8);           // [26] (katamari-nx: 0x3108->0x30F8)
+constexpr u32 Predication = GAME_OFF(0x319C);        // tile predication of the next draws, ~0 none (katamari-nx: 0x31AC->0x319C)
+constexpr u32 RunPredicationState = GAME_OFF(0x31A0);  // katamari-nx: 0x31B0->0x31A0
+constexpr u32 PredicationSet = GAME_OFF(0x31A4);     // 1 while SetPredication's mask is non-zero (katamari-nx: 0x31B4->0x31A4)
+constexpr u32 TilingSurfaces = GAME_OFF(0x31B0);     // the 4 targets and depth BeginTiling bound (katamari-nx: 0x31C0->0x31B0)
+constexpr u32 TileCount = GAME_OFF(0x31C4);  // katamari-nx: 0x31D4->0x31C4
+constexpr u32 TileRects = GAME_OFF(0x31C8);          // D3DRECT[TileCount] (katamari-nx: 0x31D8->0x31C8)
+constexpr u32 TileOrigins = GAME_OFF(0x32B8);        // per tile, x & ~31, y & ~31 (katamari-nx: 0x32C8->0x32B8)
+constexpr u32 TilingExtent = GAME_OFF(0x3374);       // widest and tallest tile edge (katamari-nx: 0x3384->0x3374)
+constexpr u32 CommandBuffer = GAME_OFF(0x34B4);      // the D3DCommandBuffer being recorded (katamari-nx: 0x34CC->0x34B4)
+constexpr u32 SideBuffer = GAME_OFF(0x4140);  // katamari-nx: 0x4158->0x4140
+constexpr u32 AutoDepthStencil = GAME_OFF(0x39D0);   // InitializePresentationParameters' surfaces (katamari-nx: 0x39E8->0x39D0)
+constexpr u32 AutoFrontBuffer = GAME_OFF(0x39D4);  // katamari-nx: 0x39EC->0x39D4
+constexpr u32 AutoBackBuffer = GAME_OFF(0x39D8);  // katamari-nx: 0x39F0->0x39D8
 }  // namespace off
 
 // dmc_devil-nx (527367bb; its remap missed literal copies of moved fields, BUGLOG DMC-17): the fields d3d.h names too

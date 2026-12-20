@@ -88,8 +88,8 @@ void ViewportLogAfter(const char *what, u32 device) {
   const u32 tl = d.W(native::off::WindowScissorTL), br = d.W(native::off::WindowScissorBR);
   RGPU_INFO("[vplog]   after {}: viewport {} {} {} {} | scissor rect {} {} {} {} test {} | window {},{} - {},{} | "
             "vport x {} + {} y {} + {}",
-            what, f(0x3160), f(0x3164), f(0x3168), f(0x316C), i32(d.W(0x317C)), i32(d.W(0x3180)), i32(d.W(0x3184)),
-            i32(d.W(0x3188)), d.W(0x2E48), tl & 0x7FFF, (tl >> 16) & 0x7FFF, br & 0x7FFF, (br >> 16) & 0x7FFF,
+            what, f(0x3160), f(0x3164), f(0x3168), f(0x316C), i32(d.W(GAME_OFF(0x317C))), i32(d.W(GAME_OFF(0x3180))), i32(d.W(GAME_OFF(0x3184))),
+            i32(d.W(GAME_OFF(0x3188))), d.W(GAME_OFF(0x2E48)), tl & 0x7FFF, (tl >> 16) & 0x7FFF, br & 0x7FFF, (br >> 16) & 0x7FFF,
             f(0x2908), f(0x290C), f(0x2910), f(0x2914));
 }
 
@@ -187,7 +187,7 @@ void D3DDevice_SetClipPlane_hook(u32 device, u32 index, mapped_u32 plane) {
   if (!d || !plane || index >= 6)
     return;
   for (u32 i = 0; i < 4; ++i)
-    d.SetW(0x2820 + index * 16 + i * 4, plane[i]);
+    d.SetW(GAME_OFF(0x2820) + index * 16 + i * 4, plane[i]);
   d.Dirty(4, u64(1) << (54 - index));
 }
 

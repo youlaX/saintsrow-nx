@@ -257,3 +257,22 @@ Switch defaults (app/saintsrow_switch_defaults.toml): `banjo_renut_upscale_filte
 `renut_lsfg_mode = 1` (LSFG frame generation, 30 real frames and 60 shown, over the game's own 30 cap). LSFG needs the
 shader cache the player prepares from their own Lossless.dll; without it, it says so and stays off. Both act only on
 Renut's renderer.
+
+## Renut on the game's device layout (2026-12-20)
+
+Renut's native D3D was written for Beautiful Katamari's device (XDK 2.0.5632). Saints Row's (XDK 2.0.3215) is
+0x80 shorter from m_Constants on, and its shifts change in steps further along. Renut's code keeps Katamari's numbers;
+app/src/renut_engine/gpu/d3d/game_layout.h maps each one through GAME_OFF(), a band map evaluated as the code compiles.
+An offset outside every band stops the build, so no field is read or written at a guessed place.
+Each band is backed by the game's own code; tools/renut_device_layout_saintsrow.txt lists the fields with the functions.
+
+Katamari state the game does not have stays out of the build (game_layout.h's RENUT_GAME_HAS_* switches, all 0):
+m_Predicated_PendingMask2 (only HiZWriteEnable, state 97, and the one-pass Z pass set it), ConfigureForOnePassZPass,
+the Swap's count and fence tag (the game keeps the present fence tag and the one before it), the gamma update flags (the
+game writes the ramp into the ring at once), memexport. The device is 0x5080 bytes, 96 render states, 6 title -1 words.
+The snapshot ends at the game's +0x30A8 (40-byte last chunk); the delta and chain chunk tables follow the struct.
+
+Unknown and unused by Renut: Katamari 0x2AC0-0x2DF3 (the game reads nothing between +0x2BCC and +0x2D1F).
+It builds; KATAMARI_RENUT_HOOKS is still off, so none of this runs yet. Behaviour differences found on the way, for
+when the hooks go on: the game's BeginCommandBuffer (825D9C40) clears Flags1 0x40 (Renut 0x20) and has no flags & 4
+or 0x40 paths; its SetShaderGPRAllocation keeps no earlier bits; its InitializePresentationParameters sets no gamma.

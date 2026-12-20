@@ -12,6 +12,8 @@
 
 #include <rex/types.h>
 
+#include "game_layout.h"  // saintsrow-nx: GAME_OFF
+
 namespace renut::gpu::d3d {
 
 // ---------------------------------------------------------------------------
@@ -213,106 +215,111 @@ struct ControlPacket {
 };
 static_assert(sizeof(ControlPacket) == 48);
 
-// Public D3DDevice (0x2B00 bytes in N&B's XDK) followed by the CDevice-private
-// tail of the 0x5E00-byte allocation Direct3D_CreateDevice makes.
-constexpr u32 kDeviceAllocSize = 0x5700;  // katamari-nx: 0x5E00->0x5700
+// saintsrow-nx (2026-12-20): Saints Row's D3DDevice (XDK 2.0.3215; game_layout.h): no m_Predicated_PendingMask2, 96
+// render-state calls, everything from m_Constants 0x80 lower than Katamari's, 0x5080 bytes allocated (memset 0x5000).
+constexpr u32 kDeviceAllocSize = kGameDeviceAllocSize;  // katamari-nx: 0x5700
 constexpr u32 kDeviceAlignment = 0x80;
 
 struct Device {
   be_u64 m_Pending[5];                // +0x0000  D3DTAGCOLLECTION dirty masks
-  be_u64 m_Predicated_PendingMask2;   // +0x0028
-  be_u32 m_pRing;                     // +0x0030
-  be_u32 m_pRingLimit;                // +0x0034
-  be_u32 m_pRingGuarantee;            // +0x0038
-  be_u32 m_ReferenceCount;            // +0x003C
-  be_u32 m_SetRenderStateCall[101];   // +0x0040
-  be_u32 m_SetSamplerStateCall[20];   // +0x01D4
-  be_u32 m_GetRenderStateCall[101];   // +0x0224
-  be_u32 m_GetSamplerStateCall[20];   // +0x03B8
-  u8 pad_0408[0x480 - 0x408];         // +0x0408
-  Constants m_Constants;              // +0x0480
-  be_f32 m_ClipPlanes[6][4];          // +0x2820
-  DestinationPacket m_DestinationPacket;  // +0x2880
-  WindowPacket m_WindowPacket;        // +0x28C0
-  ValuesPacket m_ValuesPacket;        // +0x28CC
-  ProgramPacket m_ProgramPacket;      // +0x2920
-  ControlPacket m_ControlPacket;      // +0x2934
-  u8 m_TessellatorPacket[84];         // +0x2964
-  u8 m_MiscPacket[152];               // +0x29B8
-  u8 m_PointPacket[32];               // +0x2A50
-  u8 m_MaxAnisotropy[26];             // +0x2A70
-  u8 m_ZFilter[26];                   // +0x2A8A
-  u8 pad_2AA4[0x2B00 - 0x2AA4];       // +0x2AA4
-  u8 private_[kDeviceAllocSize - 0x2B00];  // +0x2B00  CDevice private state
+  be_u32 m_pRing;                     // +0x0028
+  be_u32 m_pRingLimit;                // +0x002C
+  be_u32 m_pRingGuarantee;            // +0x0030
+  be_u32 m_ReferenceCount;            // +0x0034
+  be_u32 m_SetRenderStateCall[96];    // +0x0038
+  be_u32 m_SetSamplerStateCall[20];   // +0x01B8
+  be_u32 m_GetRenderStateCall[96];    // +0x0208
+  be_u32 m_GetSamplerStateCall[20];   // +0x0388
+  u8 pad_03D8[0x400 - 0x3D8];         // +0x03D8
+  Constants m_Constants;              // +0x0400
+  be_f32 m_ClipPlanes[6][4];          // +0x27A0
+  DestinationPacket m_DestinationPacket;  // +0x2800
+  WindowPacket m_WindowPacket;        // +0x2840
+  ValuesPacket m_ValuesPacket;        // +0x284C
+  ProgramPacket m_ProgramPacket;      // +0x28A0
+  ControlPacket m_ControlPacket;      // +0x28B4
+  u8 m_TessellatorPacket[84];         // +0x28E4
+  u8 m_MiscPacket[152];               // +0x2938
+  u8 m_PointPacket[32];               // +0x29D0
+  u8 m_MaxAnisotropy[26];             // +0x29F0
+  u8 m_ZFilter[26];                   // +0x2A0A
+  u8 pad_2A24[0x2A80 - 0x2A24];       // +0x2A24
+  u8 private_[kDeviceAllocSize - 0x2A80];  // +0x2A80  CDevice private state
 };
 static_assert(sizeof(Device) == kDeviceAllocSize);
-static_assert(offsetof(Device, m_pRing) == 0x30);
-static_assert(offsetof(Device, m_ReferenceCount) == 0x3C);
-static_assert(offsetof(Device, m_SetRenderStateCall) == 0x40);
-static_assert(offsetof(Device, m_SetSamplerStateCall) == 0x1D4);
-static_assert(offsetof(Device, m_GetRenderStateCall) == 0x224);
-static_assert(offsetof(Device, m_GetSamplerStateCall) == 0x3B8);
-static_assert(offsetof(Device, m_Constants) == 0x480);
-static_assert(offsetof(Device, m_ClipPlanes) == 0x2820);
-static_assert(offsetof(Device, m_DestinationPacket) == 0x2880);
-static_assert(offsetof(Device, m_WindowPacket) == 0x28C0);
-static_assert(offsetof(Device, m_ValuesPacket) == 0x28CC);
-static_assert(offsetof(Device, m_ProgramPacket) == 0x2920);
-static_assert(offsetof(Device, m_ControlPacket) == 0x2934);
-static_assert(offsetof(Device, m_TessellatorPacket) == 0x2964);
-static_assert(offsetof(Device, m_MiscPacket) == 0x29B8);
-static_assert(offsetof(Device, m_PointPacket) == 0x2A50);
-static_assert(offsetof(Device, m_MaxAnisotropy) == 0x2A70);
-static_assert(offsetof(Device, m_ZFilter) == 0x2A8A);
+static_assert(offsetof(Device, m_pRing) == GAME_OFF(0x30));
+static_assert(offsetof(Device, m_ReferenceCount) == GAME_OFF(0x3C));
+static_assert(offsetof(Device, m_SetRenderStateCall) == GAME_OFF(0x40));
+static_assert(offsetof(Device, m_SetSamplerStateCall) == GAME_OFF(0x1D4));
+static_assert(offsetof(Device, m_GetRenderStateCall) == GAME_OFF(0x224));
+static_assert(offsetof(Device, m_GetSamplerStateCall) == GAME_OFF(0x3B8));
+static_assert(offsetof(Device, m_Constants) == GAME_OFF(0x480));
+static_assert(offsetof(Device, m_ClipPlanes) == GAME_OFF(0x2820));
+static_assert(offsetof(Device, m_DestinationPacket) == GAME_OFF(0x2880));
+static_assert(offsetof(Device, m_WindowPacket) == GAME_OFF(0x28C0));
+static_assert(offsetof(Device, m_ValuesPacket) == GAME_OFF(0x28CC));
+static_assert(offsetof(Device, m_ProgramPacket) == GAME_OFF(0x2920));
+static_assert(offsetof(Device, m_ControlPacket) == GAME_OFF(0x2934));
+static_assert(offsetof(Device, m_TessellatorPacket) == GAME_OFF(0x2964));
+static_assert(offsetof(Device, m_MiscPacket) == GAME_OFF(0x29B8));
+static_assert(offsetof(Device, m_PointPacket) == GAME_OFF(0x2A50));
+static_assert(offsetof(Device, m_MaxAnisotropy) == GAME_OFF(0x2A70));
+static_assert(offsetof(Device, m_ZFilter) == GAME_OFF(0x2A8A));
 
 // CDevice-private fields Direct3D_CreateDevice initialises (byte offsets into
 // the allocation, from its decompilation at 0x82634990).
-constexpr u32 kDeviceOffsetCreationThreadId = 10888;  // GetCurrentThreadId()
-constexpr u32 kDeviceOffsetIsTitleProcess = 10892;    // KeGetCurrentProcessType() == 2
-constexpr u32 kDeviceOffsetBehaviorFlags = 22264;     // Direct3D_CreateDevice arg 4 (katamari-nx: 23980->22264)
+constexpr u32 kDeviceOffsetCreationThreadId = GAME_OFF(10888);  // GetCurrentThreadId()
+constexpr u32 kDeviceOffsetIsTitleProcess = GAME_OFF(10892);    // KeGetCurrentProcessType() == 2
+constexpr u32 kDeviceOffsetBehaviorFlags = GAME_OFF(22264);     // Direct3D_CreateDevice arg 4 (katamari-nx: 23980->22264)
 
 // Bound objects the Set* calls store in the CDevice-private area (guest VAs).
 // TU3's CDevice grew by 4 bytes from 0x2AC0 and by 8 from 0x2E30; the fields
 // from 0x3390 on are where they were.
-constexpr u32 kDeviceOffsetVertexDeclaration = 0x2E24;  // SetVertexDeclaration (katamari-nx: 0x2E30->0x2E24)
-constexpr u32 kDeviceOffsetIndexBuffer = 0x308C;        // SetIndices (katamari-nx: 0x309C->0x308C)
-constexpr u32 kDeviceOffsetRenderTargets = 0x3090;      // SetRenderTarget, [4] (katamari-nx: 0x30A0->0x3090)
-constexpr u32 kDeviceOffsetDepthStencil = 0x30A0;       // SetDepthStencilSurface (katamari-nx: 0x30B0->0x30A0)
-constexpr u32 kDeviceOffsetStreamSources = 0x30A4;      // SetStreamSource, [16] (katamari-nx: 0x30B4->0x30A4)
-constexpr u32 kDeviceOffsetStreamStrides = 0x30E8;      // SetStreamSource, u8[16], stride / 4 (katamari-nx: 0x30F8->0x30E8)
-constexpr u32 kDeviceOffsetTextures = 0x30F8;           // SetTexture, [kTextureFetchSlots] (katamari-nx: 0x3108->0x30F8)
-constexpr u32 kDeviceOffsetPixelShader = 0x318C;        // SetPixelShader (katamari-nx: 0x319C->0x318C)
-constexpr u32 kDeviceOffsetVertexShader = 0x3190;       // SetVertexShader (katamari-nx: 0x31A0->0x3190)
+constexpr u32 kDeviceOffsetVertexDeclaration = GAME_OFF(0x2E24);  // SetVertexDeclaration (katamari-nx: 0x2E30->0x2E24)
+constexpr u32 kDeviceOffsetIndexBuffer = GAME_OFF(0x308C);        // SetIndices (katamari-nx: 0x309C->0x308C)
+constexpr u32 kDeviceOffsetRenderTargets = GAME_OFF(0x3090);      // SetRenderTarget, [4] (katamari-nx: 0x30A0->0x3090)
+constexpr u32 kDeviceOffsetDepthStencil = GAME_OFF(0x30A0);       // SetDepthStencilSurface (katamari-nx: 0x30B0->0x30A0)
+constexpr u32 kDeviceOffsetStreamSources = GAME_OFF(0x30A4);      // SetStreamSource, [16] (katamari-nx: 0x30B4->0x30A4)
+constexpr u32 kDeviceOffsetStreamStrides = GAME_OFF(0x30E8);      // SetStreamSource, u8[16], stride / 4 (katamari-nx: 0x30F8->0x30E8)
+constexpr u32 kDeviceOffsetTextures = GAME_OFF(0x30F8);           // SetTexture, [kTextureFetchSlots] (katamari-nx: 0x3108->0x30F8)
+constexpr u32 kDeviceOffsetPixelShader = GAME_OFF(0x318C);        // SetPixelShader (katamari-nx: 0x319C->0x318C)
+constexpr u32 kDeviceOffsetVertexShader = GAME_OFF(0x3190);       // SetVertexShader (katamari-nx: 0x31A0->0x3190)
 // renut-ultimate (2026-11-14, port 138; blur-nx's #55): CDevice's viewport floats (x, y, width, height), which D3D
 // clamps a clear to (katamari-nx: 0x3170->0x3160; blur-nx's XDK: 0x3218). A port at another XDK sets its own.
-constexpr u32 kDeviceOffsetViewport = 0x3160;
+constexpr u32 kDeviceOffsetViewport = GAME_OFF(0x3160);
 // In m_TessellatorPacket, which holds registers 0x2280 on: VGT_HOS_CNTL
 // (tessellation mode in bits 0-1: 0 discrete, 1 continuous, 2 adaptive) and
 // the float VGT_HOS_MAX_TESS_LEVEL / VGT_HOS_MIN_TESS_LEVEL.
-constexpr u32 kDeviceOffsetTessellationControl = 0x2978;
-constexpr u32 kDeviceOffsetMaxTessellationLevel = 0x297C;
-constexpr u32 kDeviceOffsetMinTessellationLevel = 0x2980;
+constexpr u32 kDeviceOffsetTessellationControl = GAME_OFF(0x2978);
+constexpr u32 kDeviceOffsetMaxTessellationLevel = GAME_OFF(0x297C);
+constexpr u32 kDeviceOffsetMinTessellationLevel = GAME_OFF(0x2980);
 // Tile predication mask of the draws that follow, ~0 for none
 // (D3DDevice_SetPredication 0x821C9240 and SetCommandBufferPredication).
 // Bits 2i and 2i+1 run the commands in tile i's pass of predicated tiling (Z
 // and render).
-constexpr u32 kDeviceOffsetPredication = 0x319C;  // katamari-nx: 0x31AC->0x319C
+constexpr u32 kDeviceOffsetPredication = GAME_OFF(0x319C);  // katamari-nx: 0x31AC->0x319C
 // D3DCommandBuffer being recorded (BeginCommandBuffer sets, End clears).
-constexpr u32 kDeviceOffsetCommandBuffer = 13492;  // katamari-nx: 13516->13492
+constexpr u32 kDeviceOffsetCommandBuffer = GAME_OFF(13492);  // katamari-nx: 13516->13492
 // The leading part of the device the draw, clear and resolve paths read (up
 // to and including kDeviceOffsetPredication); a copy of it stands in for the
 // device when a recorded command buffer is replayed.
-constexpr u32 kDeviceSnapshotSize = 0x31A0;  // katamari-nx: 0x31B0->0x31A0
+// saintsrow-nx: to the end of the game's RunPredicationState (+0x30A8), one word past Katamari's end (its Predication),
+// so the tail's last chunk is 40 bytes, one TakeLastChunk takes (guest/command_buffers.cpp); 36 is not.
+constexpr u32 kDeviceSnapshotSize = GAME_OFF(0x31A0) + 4;  // katamari-nx: 0x31B0->0x31A0
 static_assert(kDeviceOffsetVertexShader + 4 <= kDeviceSnapshotSize);
 static_assert(kDeviceOffsetPredication + 4 <= kDeviceSnapshotSize);
 // m_pRing the inline end of BeginVertices / BeginIndexedVertices restores.
-constexpr u32 kDeviceOffsetVerticesRingEnd = 0x3474;  // katamari-nx: 0x3484->0x3474
+constexpr u32 kDeviceOffsetVerticesRingEnd = GAME_OFF(0x3474);  // katamari-nx: 0x3484->0x3474
 // Swap bookkeeping (D3DDevice_Swap 0x822554F8).
-constexpr u32 kDeviceOffsetSwapCount = 0x4098;  // katamari-nx: 0x40B0->0x4098
-constexpr u32 kDeviceOffsetFenceTag = 0x2A9C;         // current fence tag
-constexpr u32 kDeviceOffsetSwapFenceTag = 0x2AB0;     // fence tag at the last Swap
-constexpr u32 kDeviceOffsetPresentFenceTag = 0x3A44;  // fence tag of the last presented frame (katamari-nx: 0x3A5C->0x3A44)
-constexpr u32 kDeviceOffsetSwapFlags = 0x2ABD;
+#if RENUT_GAME_HAS_SWAP_COUNT
+constexpr u32 kDeviceOffsetSwapCount = GAME_OFF(0x4098);  // katamari-nx: 0x40B0->0x4098
+#endif
+constexpr u32 kDeviceOffsetFenceTag = GAME_OFF(0x2A9C);         // current fence tag
+#if RENUT_GAME_HAS_SWAP_COUNT
+constexpr u32 kDeviceOffsetSwapFenceTag = GAME_OFF(0x2AB0);     // fence tag at the last Swap
+#endif
+constexpr u32 kDeviceOffsetPresentFenceTag = GAME_OFF(0x3A44);  // fence tag of the last presented frame (katamari-nx: 0x3A5C->0x3A44)
+constexpr u32 kDeviceOffsetSwapFlags = GAME_OFF(0x2ABD);
 constexpr u8 kSwapFlagPending = 0x10;
 
 constexpr u32 kMaxStreams = 16;

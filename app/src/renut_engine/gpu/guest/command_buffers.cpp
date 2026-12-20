@@ -347,7 +347,7 @@ constexpr u32 kChainFirstFetchChunk = kFetchBegin / kChunkBytes;
 static_assert(kFetchBegin % kChunkBytes == 0 && kChainFirstFetchChunk + kFetchChunks == kChainHeadChunks &&
               kTailBegin == kChainTailBegin && kChainHeadChunks + kTailChunks <= 128);
 // banjo-nx (2026-10-26): as shifts (a loop over the chunks before): the fetch constants' up by 18, the tail's from 30.
-static_assert(kFetchChunks == 12 && kChainFirstFetchChunk == 18 && kChainHeadChunks == 30 &&
+static_assert(kFetchChunks == 12 && kChainFirstFetchChunk == 16 && kChainHeadChunks == 28 &&  // saintsrow-nx: 18, 30 on Katamari
               kChainHeadChunks + kPlainChunks - kFetchChunks <= 128);
 // sasrt-nx (2026-12-03): the plain chunks holding the vertex fetch constants 64-95 (render/draw.h kSasrtKickFetchFirst:
 // chunks 8-11), for NewOp's kick ranges.
@@ -1371,7 +1371,7 @@ size_t CopyState(HostCommandBuffer &buffer, const u8 *device, uint64_t plain_dir
 // draws of the first mission had no targets and were dropped, without a word. Now: the words that differ from the device
 // at Begin are the recording's, the others come from the running device. Float constants are apart: vs_set, ps_set.
 constexpr u32 kInheritTailBegin = u32(offsetof(d3d::Device, m_Constants)) + 0x2300;  // 0x2780, after both float blocks
-static_assert(kInheritTailBegin == 0x2780);
+static_assert(kInheritTailBegin == GAME_OFF(0x2780));
 
 // blur-nx (2026-11-11, CPU batch 2): the words that differ from the device at Begin, 128 bytes (one set_words word) at a
 // time. The console race profile of the LTO+PGO build had this scan, inlined into NewOp, at about 5 % of a core on the
@@ -3750,7 +3750,7 @@ struct Scope {
           ++replay_state_logged;
           std::string words;
           u32 differing = 0;
-          for (u32 at = 0x2780; at + 4 <= d3d::kDeviceSnapshotSize; at += 4) {
+          for (u32 at = GAME_OFF(0x2780); at + 4 <= d3d::kDeviceSnapshotSize; at += 4) {
             if (std::memcmp(state + at, running + at, 4) == 0)
               continue;
             if (++differing <= 60)

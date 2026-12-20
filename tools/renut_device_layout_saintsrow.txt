@@ -98,23 +98,36 @@
 0x31A4 0x30A8 PredicationSet               SetPredication stores 1 / 0 at +12456
 0x31B0 0x30B4 TilingSurfaces[5]            SetPredication compares +12468.. with the targets and depth
 0x31A0 0x30A4 kDeviceSnapshotSize          = RunPredicationState: the snapshot ends after Predication
-0x336C 0x3270? (ring fence words)          band guess; Saints Row's 13168 / 13172 (0x3370 / 0x3374) feed 825D99E0
-0x33A0 ?      InKickOff
-0x34B4 ?      CommandBuffer                BeginCommandBuffer is 825D9C40
+0x31C4 0x30C8 TileCount                    BeginTiling (825D9368) stores the count at +12488
+0x31C8 0x30CC TileRects[15]                825D9368's loop
+0x32B8 0x31BC TileOrigins[15]              825D9368's loop (x & ~31, y & ~31)
+0x3330 0x3234 Z-pass tile list             825DB000 reads +0x3234
+0x336C 0x3270 Z-pass pitch                 SetDepthStencilSurface (825D0480) reads +0x3270
+0x3370 -      Z-pass width                 nothing writes it: no ConfigureForOnePassZPass in this XDK
+0x3374 0x3274 TilingExtent                 825D9368; SetViewport (825CFD70) reads +0x3274/+0x3278 (-0x100 from here)
+0x3380 0x3280 tile clear colour            825D9368 (std +12928, +12936), Z +0x3290, stencil +0x3294
+0x33A0 0x32A0 InKickOff                    MakeSpace (825D38C0) returns while +0x32A0 is set
+0x3474 0x3324 VerticesRingEnd              the inline EndVertices (12 copies, as 82240810) restores m_pRing from +0x3324
+0x34B4 0x3368 CommandBuffer                BeginCommandBuffer (825D9C40) stores it at +13160, clears +0x336C..+0x3380 (-0x14C)
+0x34D0 0x3384 presentation parameters      InitializePresentationParameters (825E2018) copies 124 bytes to +13188
+0x3510 0x33C4 front buffer format word     825E2018 stores +0x33C4
 0x3504 0x33B8 PresentInterval              the PresentInterval getter (825CF2A0)
-0x3584 ?      ScalerParameters
-0x39D0 ?      AutoDepthStencil             InitializePresentationParameters (825E2018)
-0x39D4 ?      AutoFrontBuffer
-0x39D8 ?      AutoBackBuffer
-0x3A30 ?      FenceRingBits
-0x3A40 ?      a -1 word
-0x3A44 ?      PresentFenceTag
+0x3584 0x3438 ScalerParameters             the Swap (825E54A8) and 825E1C78 pass +0x3438
+0x39D0 0x3470 AutoDepthStencil             InitializePresentationParameters (825E2018) at +13424 (-0x560 from here)
+0x39D4 0x3474 AutoFrontBuffer              825E2018
+0x39D8 0x3478 AutoBackBuffer               825E2018
+0x3A28 0x34C8 allocator size               BeginCommandBuffer stores the buffer's +0xA8 at +13512; +0x34CC, +0x34D8 (8) after it
+0x3A30 0x34D0 FenceRingBits                SetFence (825D3580) reads +13520
+0x3A40 0x34E0 a -1 word                    825E2828 stores -1 at +13536
+0x3A44 0x34E4 PresentFenceTag              the Swap stores the fence tag at +13540 and the one before at +13544 (a word Katamari lacks)
 0x3A48 0x34EC CriticalSection0            825E25B0 initialises critical sections at +13548 and +13576
 0x3A64 0x3508 CriticalSection1            825E25B0
-0x3A84 ?      GammaRamp                    SetGammaRamp (825D0760)
-0x4098 ?      SwapCount                    Swap (825E54A8)
-0x4140 -      SideBuffer                   not in the device: 825E25B0 allocates 4800 bytes (Katamari kSideBufferSize) and keeps the pointer at +15176 (0x3B48); the no-hardware device (825E2828) runs its ring in it
-0x412C ?      GammaUpdateFlags
+0x3A84 0x3528 GammaRamp                    SetGammaRamp (825D0760) compares and copies 1536 bytes at +13608
+0x4098 -      SwapCount                    the game's Swap (825E54A8) counts nothing
+0x2AB0 -      SwapFenceTag                 nor keeps a Swap fence tag (the -0x80 band runs to 0x2AAF: GPR allocation 0x2AA8 at +0x2A28, 825D15D0)
+0x4140 0x3B48 SideBuffer (pointer)         Katamari keeps a pointer here too: 825E25B0 allocates 4800 bytes (Katamari kSideBufferSize) and keeps the pointer at +15176 (0x3B48); the no-hardware device (825E2828) runs its ring in it
+0x412C -      GammaUpdateFlags             the game's StoreGamma (825DD140) writes the ramp into the ring at once
+0x5404 0x4E0C FenceNoWrite                 SetFence writes the completion only while +0x4E0C is 0; display mode words +0x4E14..+0x4E20 (-0x5F8)
 0x541C 0x4E28 MinusOne                     825E25B0 / 825E2828 store -1 at +20008 and +20012
 0x5438 0x4E48 PerfFrequency                825E25B0 stores the frequency float at +20040, its reciprocal at +20044
 0x54A8 0x4EA8 TitleMinusOne                825E25B0 stores -1 in 6 words from +20136 (Katamari 41 words)

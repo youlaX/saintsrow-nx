@@ -1415,7 +1415,7 @@ constexpr u32 ClassOfOffset(u32 at) {
   if (!f)
     return kClassFields;
   if (f & kFieldBools)
-    return at < 0x27A0 ? 18u : at < 0x2820 ? 19u : 20u;  // d3d::Device: B +0x2780, I +0x27A0, m_ClipPlanes +0x2820
+    return at < GAME_OFF(0x27A0) ? 18u : at < GAME_OFF(0x2820) ? 19u : 20u;  // d3d::Device: B +0x2780, I +0x27A0, m_ClipPlanes +0x2820
   return u32(std::countr_zero(f));
 }
 struct MaterialClassWords {
@@ -1635,7 +1635,7 @@ inline uint64_t ImmediatePacketKeyOf(uint64_t state, const DrawCall &call) {
 // command buffer's replay leaves zero too), and the private words 11008-12223 (the creation thread, the fences, the
 // swap flags: the hooks read and write them on the live device). Their chunks are not compared; the render thread's
 // device keeps them as the frame's whole copy had them.
-constexpr u32 kDeltaUnreadEnd = kDeltaVertexF - 0x300;  // 0x480: the fetch constants' start
+constexpr u32 kDeltaUnreadEnd = kDeltaVertexF - 0x300;  // the fetch constants' start (saintsrow-nx: 0x400)
 // banjo-nx (2026-10-20): N&B's private block lies 128 bytes earlier than SA2's (d3d.h: the creation thread at
 // 10888, the fence tags at 10908/10928, the swap flags at 10941), and its vertex declaration at 11820 (SA2 12240).
 // The render thread's last packet read is m_MiscPacket (d3d_native_state.cpp, up to 0x2A50); nothing it reads lies
@@ -1643,12 +1643,15 @@ constexpr u32 kDeltaUnreadEnd = kDeltaVertexF - 0x300;  // 0x480: the fetch cons
 // chunk before the one holding the vertex declaration). SA2: 11008-12224.
 // katamari-nx: a 64-byte chunk boundary, not a field: 11776 is still the last boundary before Beautiful Katamari's
 // vertex declaration (+11812), and the words between are private ones the render thread does not read.
-constexpr u32 kDeltaPrivateUnreadBegin = 10880, kDeltaPrivateUnreadEnd = 11776;
+// saintsrow-nx: the game's private block from +0x2A00, to the last chunk boundary before its vertex declaration (+0x2D20).
+constexpr u32 kDeltaPrivateUnreadBegin = GAME_OFF(10880),
+              kDeltaPrivateUnreadEnd =
+                  kDeltaTailBegin + (d3d::kDeviceOffsetVertexDeclaration - kDeltaTailBegin) / kDeltaUnitBytes * kDeltaUnitBytes;
 constexpr bool DeltaChunkRead(u32 i) {
   const u32 at = DeltaChunkOffset(i);
   return !(at < kDeltaUnreadEnd || (at >= kDeltaPrivateUnreadBegin && at + 64 <= kDeltaPrivateUnreadEnd));
 }
-static_assert(kDeltaUnreadEnd == 0x480 && kDeltaUnreadEnd % kDeltaUnitBytes == 0);
+static_assert(kDeltaUnreadEnd == GAME_OFF(0x480) && kDeltaUnreadEnd % kDeltaUnitBytes == 0);
 static_assert((kDeltaPrivateUnreadBegin - kDeltaTailBegin) % kDeltaUnitBytes == 0 &&
               (kDeltaPrivateUnreadEnd - kDeltaTailBegin) % kDeltaUnitBytes == 0);
 static_assert(d3d::kDeviceOffsetVertexDeclaration >= kDeltaPrivateUnreadEnd);
@@ -1666,7 +1669,7 @@ constexpr DeltaChunkList MakeDeltaChunkList(bool narrow) {
 }
 constexpr DeltaChunkList kDeltaAllChunks = MakeDeltaChunkList(false);
 constexpr DeltaChunkList kDeltaReadChunks = MakeDeltaChunkList(true);
-static_assert(kDeltaReadChunks.count == 39);  // N&B (SA2 40; bangaio-nx's XDK 20209: 40)
+static_assert(kDeltaReadChunks.count == 39);  // saintsrow-nx (N&B 39; SA2 40; bangaio-nx's XDK 20209: 40)
 
 // bangaio-nx (2026-10-29, banjo_renut_delta_masks, A/B 81 here, 73 in bangaio-nx): a chunk list as runs of whole chunks at consecutive
 // offsets, and each short chunk (the tail's last, 24 bytes in XDK 20209) as a run of its own. CaptureDelta asks

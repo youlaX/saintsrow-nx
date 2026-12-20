@@ -34,36 +34,36 @@ constexpr u32 kPendingMisc = 4;     // m_MiscPacket and friends
 
 // Render state storage in the CDevice-private area (TU3: 8 bytes further on
 // than the first release from 0x2E30 to 0x3390, 4 from 0x2AC0).
-constexpr u32 kBlendState = 0x2E40;       // D3D blend: src 0-4, op 5-7, dest 8-12, alpha at 16+ (katamari-nx: 0x2E50->0x2E40)
-constexpr u32 kBlendFlags = 0x2E44;       // 31 blend enable, 30 separate alpha, HiZ fields (katamari-nx: 0x2E54->0x2E44)
-constexpr u32 kScissorTestEnable = 0x2E48;  // katamari-nx: 0x2E58->0x2E48
-constexpr u32 kColorWriteEnable = 0x2E4C;  // [4] (katamari-nx: 0x2E5C->0x2E4C)
-constexpr u32 kZEnable = 0x2E5C;  // katamari-nx: 0x2E6C->0x2E5C
-constexpr u32 kStencilEnable = 0x2E60;  // katamari-nx: 0x2E70->0x2E60
-constexpr u32 kPointSpriteEnable = 0x2E64;  // katamari-nx: 0x2E74->0x2E64
-constexpr u32 kPointSize = 0x2E6C;  // katamari-nx: 0x2E7C->0x2E6C
-constexpr u32 kPointSizeMin = 0x2E70;  // katamari-nx: 0x2E80->0x2E70
-constexpr u32 kPointSizeMax = 0x2E74;  // katamari-nx: 0x2E84->0x2E74
-constexpr u32 kHighPrecisionBlend = 0x2EF4;  // [4] (katamari-nx: 0x2F04->0x2EF4)
-constexpr u32 kPresentInterval = 0x3504;  // katamari-nx: 0x351C->0x3504
+constexpr u32 kBlendState = GAME_OFF(0x2E40);       // D3D blend: src 0-4, op 5-7, dest 8-12, alpha at 16+ (katamari-nx: 0x2E50->0x2E40)
+constexpr u32 kBlendFlags = GAME_OFF(0x2E44);       // 31 blend enable, 30 separate alpha, HiZ fields (katamari-nx: 0x2E54->0x2E44)
+constexpr u32 kScissorTestEnable = GAME_OFF(0x2E48);  // katamari-nx: 0x2E58->0x2E48
+constexpr u32 kColorWriteEnable = GAME_OFF(0x2E4C);  // [4] (katamari-nx: 0x2E5C->0x2E4C)
+constexpr u32 kZEnable = GAME_OFF(0x2E5C);  // katamari-nx: 0x2E6C->0x2E5C
+constexpr u32 kStencilEnable = GAME_OFF(0x2E60);  // katamari-nx: 0x2E70->0x2E60
+constexpr u32 kPointSpriteEnable = GAME_OFF(0x2E64);  // katamari-nx: 0x2E74->0x2E64
+constexpr u32 kPointSize = GAME_OFF(0x2E6C);  // katamari-nx: 0x2E7C->0x2E6C
+constexpr u32 kPointSizeMin = GAME_OFF(0x2E70);  // katamari-nx: 0x2E80->0x2E70
+constexpr u32 kPointSizeMax = GAME_OFF(0x2E74);  // katamari-nx: 0x2E84->0x2E74
+constexpr u32 kHighPrecisionBlend = GAME_OFF(0x2EF4);  // [4] (katamari-nx: 0x2F04->0x2EF4)
+constexpr u32 kPresentInterval = GAME_OFF(0x3504);  // katamari-nx: 0x351C->0x3504
 // dmc_devil-nx (527367bb): the fields d3d.h names are taken from it (its d3d_native_state.cpp does the same), so a
 // port's remap of d3d.h moves them here too. The values are the same: 0x56F8, 0x3160, 0x2E24, 0x3190, 0x318C.
 constexpr u32 kBehaviorFlags2 = d3d::kDeviceOffsetBehaviorFlags;  // katamari-nx: 0x5DAC->0x56F8
 // Sampler state storage, a byte per sampler.
-constexpr u32 kMaxAnisotropy = 0x2E8C;  // katamari-nx: 0x2E9C->0x2E8C
-constexpr u32 kMaxMipLevel = 0x2EA6;  // katamari-nx: 0x2EB6->0x2EA6
-constexpr u32 kMinMipLevel = 0x2EC0;  // katamari-nx: 0x2ED0->0x2EC0
-constexpr u32 kZFilter = 0x2EDA;  // bit 0 mag, 1 min, 2 separate Z filtering (katamari-nx: 0x2EEA->0x2EDA)
+constexpr u32 kMaxAnisotropy = GAME_OFF(0x2E8C);  // katamari-nx: 0x2E9C->0x2E8C
+constexpr u32 kMaxMipLevel = GAME_OFF(0x2EA6);  // katamari-nx: 0x2EB6->0x2EA6
+constexpr u32 kMinMipLevel = GAME_OFF(0x2EC0);  // katamari-nx: 0x2ED0->0x2EC0
+constexpr u32 kZFilter = GAME_OFF(0x2EDA);  // bit 0 mag, 1 min, 2 separate Z filtering (katamari-nx: 0x2EEA->0x2EDA)
 // Viewport (SetViewport's arguments, clamped) and the register image values.
 constexpr u32 kViewport = d3d::kDeviceOffsetViewport;  // x, y, width, height, min z, max z, 0 (katamari-nx: 0x3170->0x3160)
-constexpr u32 kVportXScale = 0x2908;
-constexpr u32 kVportZScale = 0x2918;
-constexpr u32 kStreamDeclStrides = 0x2E30;  // u8[16] (katamari-nx: 0x2E40->0x2E30)
+constexpr u32 kVportXScale = GAME_OFF(0x2908);
+constexpr u32 kVportZScale = GAME_OFF(0x2918);
+constexpr u32 kStreamDeclStrides = GAME_OFF(0x2E30);  // u8[16] (katamari-nx: 0x2E40->0x2E30)
 constexpr u32 kVertexDeclaration = d3d::kDeviceOffsetVertexDeclaration;  // katamari-nx: 0x2E30->0x2E24
 constexpr u32 kVertexShader = d3d::kDeviceOffsetVertexShader;  // katamari-nx: 0x31A0->0x3190
 constexpr u32 kPixelShader = d3d::kDeviceOffsetPixelShader;  // katamari-nx: 0x319C->0x318C
-constexpr u32 kGprAllocation = 0x2AA8;
-constexpr u32 kScreenExtentQueryMode = 0x2AA4;
+constexpr u32 kGprAllocation = GAME_OFF(0x2AA8);
+constexpr u32 kScreenExtentQueryMode = GAME_OFF(0x2AA4);
 
 constexpr float kInv255 = 0.003921568859368563f;  // flt_82000D08
 
@@ -194,10 +194,10 @@ void RsSeparateAlphaBlendEnable(Device d, u32 v) {  // 0x821F96C0
   StoreBlendControl(d, control, true);
 }
 void RsBlendFactor(Device d, u32 v) {  // 0x8223D118
-  d.SetF(0x28E8, float(v & 0xFF) * kInv255);           // blue
-  d.SetF(0x28E4, float((v >> 8) & 0xFF) * kInv255);    // green
-  d.SetF(0x28E0, float((v >> 16) & 0xFF) * kInv255);   // red
-  d.SetF(0x28EC, float(v >> 24) * kInv255);            // alpha
+  d.SetF(GAME_OFF(0x28E8), float(v & 0xFF) * kInv255);           // blue
+  d.SetF(GAME_OFF(0x28E4), float((v >> 8) & 0xFF) * kInv255);    // green
+  d.SetF(GAME_OFF(0x28E0), float((v >> 16) & 0xFF) * kInv255);   // red
+  d.SetF(GAME_OFF(0x28EC), float(v >> 24) * kInv255);            // alpha
   d.Dirty(kPendingStates, u64(0xF) << 33);
 }
 void RsSrcBlend(Device d, u32 v) {  // 0x821FF1D0
@@ -223,7 +223,7 @@ void RsAlphaTestEnable(Device d, u32 v) {  // 0x82635498
   d.Dirty(kPendingStates, 0x200 | 0x40000);
 }
 void RsAlphaRef(Device d, u32 v) {  // 0x82635550
-  d.SetF(0x2904, float(v) * kInv255);
+  d.SetF(GAME_OFF(0x2904), float(v) * kInv255);
   d.Dirty(kPendingStates, 0x8000000);
 }
 void RsAlphaFunc(Device d, u32 v) {  // 0x826355B8
@@ -249,44 +249,44 @@ void RsTwoSidedStencilMode(Device d, u32 v) {  // 0x82635800
   d.Dirty(kPendingStates, 0x800 | 0x20000);
 }
 void RsStencilRef(Device d, u32 v) {  // 0x826359D8
-  d.SetB(0x2903, u8(v));
+  d.SetB(GAME_OFF(0x2903), u8(v));
   d.Dirty(kPendingStates, 0x10000000);
 }
 void RsStencilMask(Device d, u32 v) {  // 0x826359F8
-  d.SetB(0x2902, u8(v));
+  d.SetB(GAME_OFF(0x2902), u8(v));
   d.Dirty(kPendingStates, 0x10000000);
 }
 void RsStencilWriteMask(Device d, u32 v) {  // 0x82635A18
-  d.SetB(0x2901, u8(v));
+  d.SetB(GAME_OFF(0x2901), u8(v));
   d.Dirty(kPendingStates, 0x10000000);
 }
 void RsCCWStencilRef(Device d, u32 v) {  // 0x82635A38
-  d.SetB(0x28FF, u8(v));
+  d.SetB(GAME_OFF(0x28FF), u8(v));
   d.Dirty(kPendingStates, 0x20000000);
 }
 void RsCCWStencilMask(Device d, u32 v) {  // 0x82635A58
-  d.SetB(0x28FE, u8(v));
+  d.SetB(GAME_OFF(0x28FE), u8(v));
   d.Dirty(kPendingStates, 0x20000000);
 }
 void RsCCWStencilWriteMask(Device d, u32 v) {  // 0x82635A78
-  d.SetB(0x28FD, u8(v));
+  d.SetB(GAME_OFF(0x28FD), u8(v));
   d.Dirty(kPendingStates, 0x20000000);
 }
 void RsClipPlaneEnable(Device d, u32 v) {  // 0x8225D188
   d.SetW(off::ClipControl, (d.W(off::ClipControl) & ~0x3Fu) | v);
-  d.SetW(0x28B4, v ? 0x1000u : 0u);
+  d.SetW(GAME_OFF(0x28B4), v ? 0x1000u : 0u);
   d.Dirty(kPendingStates, 0x80 | Bit(44));
 }
 void RsPointSize(Device d, u32 v) {  // 0x82635CC0
   d.SetW(kPointSize, v);
   const u16 size = u16(TruncateToI32(AsFloat(v) * 8.0f));
-  d.SetH(0x2966, size);
-  d.SetH(0x2964, size);
+  d.SetH(GAME_OFF(0x2966), size);
+  d.SetH(GAME_OFF(0x2964), size);
   d.Dirty(kPendingFetch, Bit(54));
 }
 void RsPointSizeMin(Device d, u32 v) {  // 0x82635D20
   d.SetW(kPointSizeMin, v);
-  d.SetH(0x296A, u16(TruncateToI32(AsFloat(v) * 16.0f)));
+  d.SetH(GAME_OFF(0x296A), u16(TruncateToI32(AsFloat(v) * 16.0f)));
   d.Dirty(kPendingFetch, Bit(53));
 }
 void RsPointSpriteEnable(Device d, u32 v) {  // 0x82635CB0
@@ -294,7 +294,7 @@ void RsPointSpriteEnable(Device d, u32 v) {  // 0x82635CB0
 }
 void RsPointSizeMax(Device d, u32 v) {  // 0x822371C0
   d.SetW(kPointSizeMax, v);
-  d.SetH(0x2968, u16(TruncateToI32(AsFloat(v) * 16.0f)));
+  d.SetH(GAME_OFF(0x2968), u16(TruncateToI32(AsFloat(v) * 16.0f)));
   d.Dirty(kPendingFetch, Bit(53));
 }
 void RsMultiSampleAntiAlias(Device d, u32 v) {  // 0x82635B98
@@ -302,7 +302,7 @@ void RsMultiSampleAntiAlias(Device d, u32 v) {  // 0x82635B98
   d.Dirty(kPendingStates, 0x40);
 }
 void RsMultiSampleMask(Device d, u32 v) {  // 0x82635BC8
-  d.SetW(0x2A00, v & 0xFFFF);
+  d.SetW(GAME_OFF(0x2A00), v & 0xFFFF);
   d.Dirty(kPendingMisc, 0x80000);
 }
 void RsScissorTestEnable(Device d, u32 v) {  // 0x82635AA8
@@ -313,11 +313,11 @@ void RsScissorTestEnable(Device d, u32 v) {  // 0x82635AA8
 void RsSlopeScaleDepthBias(Device d, u32 v) {  // 0x82635AC0
   const float scale = AsFloat(v) * 16.0f;
   u32 mode = d.W(off::ModeControl);
-  mode = Insert(mode, (scale != 0.0f || d.F(0x2A54) != 0.0f) ? 1 : 0, 11, 1);
-  const bool back = scale != 0.0f || d.F(0x2A5C) != 0.0f;
-  d.SetF(0x2A50, scale);
+  mode = Insert(mode, (scale != 0.0f || d.F(GAME_OFF(0x2A54)) != 0.0f) ? 1 : 0, 11, 1);
+  const bool back = scale != 0.0f || d.F(GAME_OFF(0x2A5C)) != 0.0f;
+  d.SetF(GAME_OFF(0x2A50), scale);
   mode = Insert(mode, back ? 1 : 0, 12, 1);
-  d.SetF(0x2A58, scale);
+  d.SetF(GAME_OFF(0x2A58), scale);
   d.SetW(off::ModeControl, mode);
   d.Dirty(kPendingMisc, Bit(45) | Bit(43));
   d.Dirty(kPendingStates, 0x40);
@@ -325,11 +325,11 @@ void RsSlopeScaleDepthBias(Device d, u32 v) {  // 0x82635AC0
 void RsDepthBias(Device d, u32 v) {  // 0x821CAFA8
   const float bias = AsFloat(v);
   u32 mode = d.W(off::ModeControl);
-  mode = Insert(mode, (d.F(0x2A50) != 0.0f || bias != 0.0f) ? 1 : 0, 11, 1);
-  const bool back = d.F(0x2A58) != 0.0f || bias != 0.0f;
-  d.SetF(0x2A54, bias);
+  mode = Insert(mode, (d.F(GAME_OFF(0x2A50)) != 0.0f || bias != 0.0f) ? 1 : 0, 11, 1);
+  const bool back = d.F(GAME_OFF(0x2A58)) != 0.0f || bias != 0.0f;
+  d.SetF(GAME_OFF(0x2A54), bias);
   mode = Insert(mode, back ? 1 : 0, 12, 1);
-  d.SetF(0x2A5C, bias);
+  d.SetF(GAME_OFF(0x2A5C), bias);
   d.SetW(off::ModeControl, mode);
   d.Dirty(kPendingMisc, Bit(44) | Bit(42));
   d.Dirty(kPendingStates, 0x40);
@@ -345,15 +345,15 @@ void RsColorWriteEnable(Device d, u32 v) {  // 0x821CAF70, 0x82635BF0, 0x82635C3
 }
 
 void RsTessellationMode(Device d, u32 v) {  // 0x826363C8
-  d.SetW(0x2978, (d.W(0x2978) & ~3u) | (v & 3));
+  d.SetW(GAME_OFF(0x2978), (d.W(GAME_OFF(0x2978)) & ~3u) | (v & 3));
   d.Dirty(kPendingFetch, Bit(49));
 }
 void RsMinTessellationLevel(Device d, u32 v) {  // 0x82636358
-  d.SetW(0x2980, v);
+  d.SetW(GAME_OFF(0x2980), v);
   d.Dirty(kPendingFetch, Bit(47));
 }
 void RsMaxTessellationLevel(Device d, u32 v) {  // 0x82636390
-  d.SetW(0x297C, v);
+  d.SetW(GAME_OFF(0x297C), v);
   d.Dirty(kPendingFetch, Bit(48));
 }
 
@@ -361,7 +361,7 @@ void RsMaxTessellationLevel(Device d, u32 v) {  // 0x82636390
 // first of each word ORs the value in unmasked, as N&B's code does.
 template <u32 Index>
 void RsWrap(Device d, u32 v) {  // 0x82635D88 + ...
-  constexpr u32 kWord = Index < 8 ? 0x292C : 0x2930;
+  constexpr u32 kWord = Index < 8 ? GAME_OFF(0x292C) : GAME_OFF(0x2930);
   constexpr u32 kShift = (Index % 8) * 4;
   u32 word = d.W(kWord);
   if constexpr (kShift == 0)
@@ -375,7 +375,7 @@ void RsWrap(Device d, u32 v) {  // 0x82635D88 + ...
 }
 
 void RsViewportEnable(Device d, u32 v) {  // 0x821D53E8
-  d.SetW(0x294C, v ? 0x43Fu : 0x400u);
+  d.SetW(GAME_OFF(0x294C), v ? 0x43Fu : 0x400u);
   d.SetW(off::ClipControl, Insert(d.W(off::ClipControl), v ? 0 : 1, 16, 1));
   d.Dirty(kPendingStates, 0x20 | 0x80);
 }
@@ -408,7 +408,7 @@ void RsHighPrecisionBlendEnable(Device d, u32 v) {  // 0x826360F8 + 0x98 * Targe
 }
 
 void RsHalfPixelOffset(Device d, u32 v) {  // 0x82636400
-  d.SetW(0x29C0, (d.W(0x29C0) & ~1u) | (v & 1));
+  d.SetW(GAME_OFF(0x29C0), (d.W(GAME_OFF(0x29C0)) & ~1u) | (v & 1));
   d.Dirty(kPendingMisc, Bit(35));
 }
 void RsPrimitiveResetEnable(Device d, u32 v) {  // 0x82636438
@@ -416,7 +416,7 @@ void RsPrimitiveResetEnable(Device d, u32 v) {  // 0x82636438
   d.Dirty(kPendingStates, 0x40);
 }
 void RsPrimitiveResetIndex(Device d, u32 v) {  // 0x82636468
-  d.SetW(0x28D8, v);
+  d.SetW(GAME_OFF(0x28D8), v);
   d.Dirty(kPendingStates, Bit(38));
 }
 void RsAlphaToMaskEnable(Device d, u32 v) {  // 0x82636490
@@ -428,19 +428,19 @@ void RsAlphaToMaskOffsets(Device d, u32 v) {  // 0x826364C0
   d.Dirty(kPendingStates, 0x200);
 }
 void RsGuardBandX(Device d, u32 v) {  // 0x826364E8
-  d.SetW(0x29CC, v);
+  d.SetW(GAME_OFF(0x29CC), v);
   d.Dirty(kPendingMisc, Bit(32));
 }
 void RsGuardBandY(Device d, u32 v) {  // 0x82636518
-  d.SetW(0x29C4, v);
+  d.SetW(GAME_OFF(0x29C4), v);
   d.Dirty(kPendingMisc, Bit(34));
 }
 void RsDiscardBandX(Device d, u32 v) {  // 0x82636548
-  d.SetW(0x29D0, v);
+  d.SetW(GAME_OFF(0x29D0), v);
   d.Dirty(kPendingMisc, 0x80000000u);
 }
 void RsDiscardBandY(Device d, u32 v) {  // 0x82636570
-  d.SetW(0x29C8, v);
+  d.SetW(GAME_OFF(0x29C8), v);
   d.Dirty(kPendingMisc, Bit(33));
 }
 void RsHiStencilEnable(Device d, u32 v) {  // 0x826365E0
@@ -456,7 +456,7 @@ void RsHiStencilFunc(Device d, u32 v) {  // 0x82636640
   d.Dirty(kPendingStates, 0x100);
 }
 void RsHiStencilRef(Device d, u32 v) {  // 0x82636670
-  d.SetB(0x2942, u8(v));
+  d.SetB(GAME_OFF(0x2942), u8(v));
   d.Dirty(kPendingStates, 0x100);
 }
 void RsPresentInterval(Device d, u32 v) {  // 0x82636690
@@ -472,20 +472,22 @@ void RsHiZEnable(Device d, u32 v) {  // 0x826365A0
 void RsHiZWriteEnable(Device d, u32 v) {  // 0x82257938
   const u32 flags = Insert(d.W(kBlendFlags), v, 17, 3);
   d.SetW(kBlendFlags, flags);
+#if RENUT_GAME_HAS_PENDING2  // saintsrow-nx: HiZWriteEnable is Katamari's state 97; the game has 96
   u64 predicated = d.Q(off::PredicatedPending2);
   if (!(d.B(off::Flags3) & 0x20) && (flags & 0xE0000) == 0x40000)
     predicated &= ~u64(0x100);
   else
     predicated |= 0x100;
   d.SetQ(off::PredicatedPending2, predicated);
+#endif
   d.Dirty(kPendingStates, 0x100);
 }
 void RsLastPixel(Device d, u32 v) {  // 0x82635660
-  d.SetW(0x29B8, Insert(d.W(0x29B8), v, 10, 1));
+  d.SetW(GAME_OFF(0x29B8), Insert(d.W(GAME_OFF(0x29B8)), v, 10, 1));
   d.Dirty(kPendingMisc, Bit(37));
 }
 void RsLineWidth(Device d, u32 v) {  // 0x82635698
-  d.SetH(0x296E, u16(TruncateToI64(AsFloat(v) * 8.0f)));
+  d.SetH(GAME_OFF(0x296E), u16(TruncateToI64(AsFloat(v) * 8.0f)));
   d.Dirty(kPendingFetch, Bit(52));
 }
 void RsBuffer2Frames(Device d, u32 v) {  // 0x82635710
@@ -819,8 +821,8 @@ constexpr SamplerStateFn kSamplerStateFns[kSamplerStates] = {
 };
 
 // N&B's state tables: {getter, setter, default} per state.
-constexpr u32 kRenderStateTable = 0x82AD8E48;  // katamari-nx: 0x82D8A948->0x82AD8E48
-constexpr u32 kSamplerStateTable = 0x82AD9308;  // katamari-nx: 0x82D8AE28->0x82AD9308
+constexpr u32 kRenderStateTable = 0x827AB9B8;  // saintsrow-nx: InitializeApiState (825E1DB0) reads {get, set, default} from here
+constexpr u32 kSamplerStateTable = 0x827ABE38;  // saintsrow-nx: InitializeApiState (825E1DB0)
 constexpr u32 kTextureSamplers = 26;
 
 u32 TableWord(u32 table, u32 index, u32 field) {
@@ -835,7 +837,7 @@ u32 TableWord(u32 table, u32 index, u32 field) {
 void SetRenderState(Device device, u32 state, u32 value) {
   if (::renut::gpu::host_batch::CensusOn())  // blur-nx (2026-11-18, the census's #35)
     ::renut::gpu::host_batch::Add(::renut::gpu::host_batch::kSetterCalls);
-  if (device && state < kRenderStates)
+  if (device && state < d3d::kGameRenderStates)  // saintsrow-nx: the game has 96
     kRenderStateFns[state](device, value);
 }
 
@@ -1015,8 +1017,8 @@ u32 GetRenderState(Device d, u32 state) {
     case 15: return d.W(kBlendFlags) >> 31;          // AlphaBlendEnable
     case 16: return bits(kBlendFlags, 30, 1);        // SeparateAlphaBlendEnable
     case 17: {  // BlendFactor (sub_826355E8): ARGB from the RGBA floats
-      const u32 r = byte(d.F(0x28E0)), g = byte(d.F(0x28E4)), b = byte(d.F(0x28E8));
-      const u32 a = byte(d.F(0x28EC));
+      const u32 r = byte(d.F(GAME_OFF(0x28E0))), g = byte(d.F(GAME_OFF(0x28E4))), b = byte(d.F(GAME_OFF(0x28E8)));
+      const u32 a = byte(d.F(GAME_OFF(0x28EC)));
       return (a << 24) | ((r & 0xFF) << 16) | ((g & 0xFF) << 8) | (b & 0xFF);
     }
     case 18: return bits(kBlendState, 0, 5);         // SrcBlend
@@ -1026,7 +1028,7 @@ u32 GetRenderState(Device d, u32 state) {
     case 22: return bits(kBlendState, 24, 5);        // DestBlendAlpha
     case 23: return bits(kBlendState, 21, 3);        // BlendOpAlpha
     case 24: return bits(off::ColorControl, 3, 1);   // AlphaTestEnable
-    case 25: return byte(d.F(0x2904));               // AlphaRef (sub_82635588)
+    case 25: return byte(d.F(GAME_OFF(0x2904)));               // AlphaRef (sub_82635588)
     case 26: return bits(off::ColorControl, 0, 3);   // AlphaFunc
     case 27: return d.W(kStencilEnable);
     case 28: return bits(off::DepthControl, 7, 1);   // TwoSidedStencilMode
@@ -1034,43 +1036,43 @@ u32 GetRenderState(Device d, u32 state) {
     case 30: return bits(off::DepthControl, 17, 3);  // StencilZFail
     case 31: return bits(off::DepthControl, 14, 3);  // StencilPass
     case 32: return bits(off::DepthControl, 8, 3);   // StencilFunc
-    case 33: return d.B(0x2903);                     // StencilRef
-    case 34: return d.B(0x2902);                     // StencilMask
-    case 35: return d.B(0x2901);                     // StencilWriteMask
+    case 33: return d.B(GAME_OFF(0x2903));                     // StencilRef
+    case 34: return d.B(GAME_OFF(0x2902));                     // StencilMask
+    case 35: return d.B(GAME_OFF(0x2901));                     // StencilWriteMask
     case 36: return bits(off::DepthControl, 23, 3);  // CCWStencilFail
     case 37: return bits(off::DepthControl, 29, 3);  // CCWStencilZFail
     case 38: return bits(off::DepthControl, 26, 3);  // CCWStencilPass
     case 39: return bits(off::DepthControl, 20, 3);  // CCWStencilFunc
-    case 40: return d.B(0x28FF);                     // CCWStencilRef
-    case 41: return d.B(0x28FE);                     // CCWStencilMask
-    case 42: return d.B(0x28FD);                     // CCWStencilWriteMask
+    case 40: return d.B(GAME_OFF(0x28FF));                     // CCWStencilRef
+    case 41: return d.B(GAME_OFF(0x28FE));                     // CCWStencilMask
+    case 42: return d.B(GAME_OFF(0x28FD));                     // CCWStencilWriteMask
     case 43: return bits(off::ClipControl, 0, 6);    // ClipPlaneEnable
     case 44: return d.W(kPointSize);
     case 45: return d.W(kPointSizeMin);
     case 46: return d.W(kPointSpriteEnable);
     case 47: return d.W(kPointSizeMax);
     case 48: return bits(off::ModeControl, 15, 1);   // MultiSampleAntiAlias
-    case 49: return d.W(0x2A00);                     // MultiSampleMask
+    case 49: return d.W(GAME_OFF(0x2A00));                     // MultiSampleMask
     case 50: return d.W(kScissorTestEnable);
-    case 51: return std::bit_cast<u32>(d.F(0x2A50) * 0.0625f);  // SlopeScaleDepthBias (flt_82000B58)
-    case 52: return d.W(0x2A54);                     // DepthBias
+    case 51: return std::bit_cast<u32>(d.F(GAME_OFF(0x2A50)) * 0.0625f);  // SlopeScaleDepthBias (flt_82000B58)
+    case 52: return d.W(GAME_OFF(0x2A54));                     // DepthBias
     case 53: case 54: case 55: case 56:              // ColorWriteEnable0-3
       return d.W(kColorWriteEnable + (state - 53) * 4);
-    case 57: return bits(0x2978, 0, 2);              // TessellationMode
-    case 58: return d.W(0x2980);                     // MinTessellationLevel
-    case 59: return d.W(0x297C);                     // MaxTessellationLevel
-    case 76: return bits(0x294C, 0, 1);              // ViewportEnable
+    case 57: return bits(GAME_OFF(0x2978), 0, 2);              // TessellationMode
+    case 58: return d.W(GAME_OFF(0x2980));                     // MinTessellationLevel
+    case 59: return d.W(GAME_OFF(0x297C));                     // MaxTessellationLevel
+    case 76: return bits(GAME_OFF(0x294C), 0, 1);              // ViewportEnable
     case 77: case 78: case 79: case 80:              // HighPrecisionBlendEnable0-3
       return d.W(kHighPrecisionBlend + (state - 77) * 4);
-    case 81: return bits(0x29C0, 0, 1);              // HalfPixelOffset
+    case 81: return bits(GAME_OFF(0x29C0), 0, 1);              // HalfPixelOffset
     case 82: return bits(off::ModeControl, 21, 1);   // PrimitiveResetEnable
-    case 83: return d.W(0x28D8);                     // PrimitiveResetIndex
+    case 83: return d.W(GAME_OFF(0x28D8));                     // PrimitiveResetIndex
     case 84: return bits(off::ColorControl, 4, 1);   // AlphaToMaskEnable
     case 85: return d.B(off::ColorControl);          // AlphaToMaskOffsets
-    case 86: return d.W(0x29CC);                     // GuardBand_X
-    case 87: return d.W(0x29C4);                     // GuardBand_Y
-    case 88: return d.W(0x29D0);                     // DiscardBand_X
-    case 89: return d.W(0x29C8);                     // DiscardBand_Y
+    case 86: return d.W(GAME_OFF(0x29CC));                     // GuardBand_X
+    case 87: return d.W(GAME_OFF(0x29C4));                     // GuardBand_Y
+    case 88: return d.W(GAME_OFF(0x29D0));                     // DiscardBand_X
+    case 89: return d.W(GAME_OFF(0x29C8));                     // DiscardBand_Y
     case 90: return bits(off::HiControl, 3, 1);      // HiStencilEnable
     case 91: return bits(off::HiControl, 2, 1);      // HiStencilWriteEnable
     case 92: return bits(off::HiControl, 5, 1);      // HiStencilFunc
@@ -1079,13 +1081,13 @@ u32 GetRenderState(Device d, u32 state) {
     case 95: return bits(kBlendFlags, 23, 7);        // PresentImmediateThreshold
     case 96: return bits(kBlendFlags, 20, 3);        // HiZEnable
     case 97: return bits(kBlendFlags, 17, 3);        // HiZWriteEnable
-    case 98: return bits(0x29B8, 10, 1);             // LastPixel
-    case 99: return std::bit_cast<u32>(float(d.H(0x296E)) * 0.125f);  // LineWidth (sub_826356D8)
+    case 98: return bits(GAME_OFF(0x29B8), 10, 1);             // LastPixel
+    case 99: return std::bit_cast<u32>(float(d.H(GAME_OFF(0x296E))) * 0.125f);  // LineWidth (sub_826356D8)
     case 100: return bits(kBehaviorFlags2, 0, 1);    // Buffer2Frames
     default:
       if (state >= 60 && state <= 75) {  // Wrap0-15, a nibble each
         const u32 wrap = state - 60;
-        return bits(0x292C + (wrap / 8) * 4, (wrap % 8) * 4, 4);
+        return bits(GAME_OFF(0x292C) + (wrap / 8) * 4, (wrap % 8) * 4, 4);
       }
       return 0;
   }
@@ -1131,7 +1133,7 @@ u32 GetSamplerState(Device d, u32 s, u32 state) {
 void InitializeStateTables(Device device) {
   if (!device)
     return;
-  for (u32 i = 0; i < kRenderStates; ++i) {
+  for (u32 i = 0; i < d3d::kGameRenderStates; ++i) {  // saintsrow-nx: the game's 96
     device.SetW(off::SetRenderStateCall + i * 4, TableWord(kRenderStateTable, i, 1));
     device.SetW(off::GetRenderStateCall + i * 4, TableWord(kRenderStateTable, i, 0));
     kRenderStateFns[i](device, TableWord(kRenderStateTable, i, 2));
@@ -1513,7 +1515,7 @@ bool TilingBoundSurfaces(Device device) {
 void UpdateTilePredicated(Device device) {
   const u8 flags = device.B(off::Flags);
   const bool predicated = !device.W(off::PredicationSet) && !(flags & 0x08) && !(flags & 0x04) &&
-                          !device.B(0x2F93) && TilingBoundSurfaces(device);  // katamari-nx: 0x2FA3->0x2F93
+                          !device.B(GAME_OFF(0x2F93)) && TilingBoundSurfaces(device);  // katamari-nx: 0x2FA3->0x2F93
   device.SetB(off::Flags, u8((flags & 0xFE) | (predicated ? 1 : 0)));
 }
 
@@ -1657,7 +1659,7 @@ void SetSurfaceInfo(Device device, u32 surface) {
     return;
   const u32 info = s[6];
   const u32 msaa = Extract(info, 16, 2);
-  device.SetW(0x29BC, msaa == 0 ? 0u : msaa == 1 ? 0x8001u : 0xC003u);
+  device.SetW(GAME_OFF(0x29BC), msaa == 0 ? 0u : msaa == 1 ? 0x8001u : 0xC003u);
   device.SetW(off::SurfaceInfo, info);
   device.Dirty(kPendingStates, Bit(57));
   device.Dirty(kPendingMisc, Bit(36));
@@ -1719,7 +1721,7 @@ void SetDepthStencilSurface(Device device, u32 surface) {
     device.SetW(off::HiControl, hi_control);
     device.SetB(off::Flags2, u8(Insert(device.B(off::Flags2), hi_control, 5, 1)));
     if ((device.B(off::Flags3) & 0x20) && TilingBoundSurfaces(device))
-      device.SetW(off::SurfaceInfo, Insert(device.W(off::SurfaceInfo), device.W(0x336C), 18, 14));  // katamari-nx: 0x337C->0x336C
+      device.SetW(off::SurfaceInfo, Insert(device.W(off::SurfaceInfo), device.W(GAME_OFF(0x336C)), 18, 14));  // katamari-nx: 0x337C->0x336C
     device.Dirty(kPendingStates, Bit(55) | 0x100 | 0x20000);
   } else {
     device.SetW(off::HiControl, device.W(off::HiControl) & ~0xFu);
@@ -1894,12 +1896,12 @@ namespace {
 
 // Per D3DFORMAT (low 6 bits) its format description; 0xF00 marks a float
 // depth format (word_82005200).
-constexpr u32 kFormatTable = 0x820FA9D0;  // katamari-nx: 0x82005200->0x820FA9D0
+constexpr u32 kFormatTable = 0x82085950;  // saintsrow-nx: the game's Clear (825D8490) and 825CCEF8 read it (D24FS8 has 0xF00)
 // The register packets between RB_COPY_CONTROL and RB_COPY_DEST_INFO.
-constexpr u32 kCopyControl = 0x2A18;
-constexpr u32 kCopyDestInfo = 0x2A24;
-constexpr u32 kCopyDepthClear = 0x2A28;  // RB_DEPTH_CLEAR's HiZ part
-constexpr u32 kDepthClear = 0x2A2C;      // RB_DEPTH_CLEAR
+constexpr u32 kCopyControl = GAME_OFF(0x2A18);
+constexpr u32 kCopyDestInfo = GAME_OFF(0x2A24);
+constexpr u32 kCopyDepthClear = GAME_OFF(0x2A28);  // RB_DEPTH_CLEAR's HiZ part
+constexpr u32 kDepthClear = GAME_OFF(0x2A2C);      // RB_DEPTH_CLEAR
 
 // slw / srw: the shift amount is 6 bits, and 32 or more gives 0.
 u32 Slw(u32 value, u32 amount) {
@@ -2137,10 +2139,12 @@ void Resolve(Device device, u32 flags, u32 dest_texture, float clear_z, u32 clea
 
 namespace {
 
-constexpr u32 kExportAddress = 0x2898;       // [Index]: the stream's GPU address
-constexpr u32 kExportCount = 0x34A8;         // BeginExports not yet ended (katamari-nx: 0x34C0->0x34A8)
-constexpr u32 kExportNanVertexDone = 0x34AC;  // katamari-nx: 0x34C4->0x34AC
-constexpr u32 kExportFlags = 0x34B0;  // katamari-nx: 0x34C8->0x34B0
+constexpr u32 kExportAddress = GAME_OFF(0x2898);       // [Index]: the stream's GPU address
+#if RENUT_GAME_HAS_MEMEXPORT  // saintsrow-nx (game_layout.h)
+constexpr u32 kExportCount = GAME_OFF(0x34A8);         // BeginExports not yet ended (katamari-nx: 0x34C0->0x34A8)
+constexpr u32 kExportNanVertexDone = GAME_OFF(0x34AC);  // katamari-nx: 0x34C4->0x34AC
+constexpr u32 kExportFlags = GAME_OFF(0x34B0);  // katamari-nx: 0x34C8->0x34B0
+#endif
 // N&B's switches for the two GPU workarounds below (dword_82E1A9E4/9E8). katamari-nx: XDK 2.0.5632 has no memexport
 // (no BeginExport / EndExport, the export hooks are not registered), so no such words: 0 = not set.
 constexpr u32 kSkipExportNanVertex = 0;
@@ -2179,6 +2183,7 @@ void Export512Pixels(Device d) {
 }  // namespace
 
 void BeginExport(Device device, u32 index, u32 resource, u32 flags) {
+#if RENUT_GAME_HAS_MEMEXPORT  // saintsrow-nx: no memexport in the game's XDK
   const auto *r = resource ? GuestPtr<const be_u32>(resource) : nullptr;
   if (!device || !r || index > 51)
     return;
@@ -2203,11 +2208,13 @@ void BeginExport(Device device, u32 index, u32 resource, u32 flags) {
   device.SetW(kExportFlags, flags & 3);
   device.SetW(kExportNanVertexDone, 0);
   device.SetW(kExportCount, device.W(kExportCount) + 1);
+#endif
 }
 
 // The written range's cache invalidation (InvalidateCaches 0x8223A388) goes
 // into the ring.
 void EndExport(Device device, u32 index, u32 resource, u32 flags) {
+#if RENUT_GAME_HAS_MEMEXPORT  // saintsrow-nx: no memexport in the game's XDK
   if (!device || index > 51)
     return;
   device.SetW(kExportAddress + index * 4, 0);
@@ -2225,6 +2232,7 @@ void EndExport(Device device, u32 index, u32 resource, u32 flags) {
   else if (flags != 2)
     Export512Pixels(device);
   device.SetW(kExportNanVertexDone, (!count && flags == 1) ? 1 : 0);
+#endif
 }
 
 // banjo-nx (2026-10-26, banjo_renut_tags): the slots of d3d_native.h.
