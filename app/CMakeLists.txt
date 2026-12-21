@@ -1781,10 +1781,11 @@ if(REXGLUE_PLATFORM_SWITCH)
     # 2026-11-24 (the user: "make nro 1.0.2"): version 1.0.2, the H.265 / Opus / LZ4-ZXC media, the installer's VFS
     # index, the DLC read in place and the collection screen's tile fix.
     # 2026-12-14 (the user): version 1.0.3, the same settings as 1.0.2 on the base's ports up to 765, trained anew.
+    # saintsrow-nx (2026-12-21, the user): author youla, version 0.1.0 (the first public state).
     rexglue_switch_add_nro(renut
         NAME "${RENUT_GAME_NAME}"  # port 193: set once, above
-        AUTHOR "ChanseyIsTheBest"
-        VERSION "1.0.3"
+        AUTHOR "youla"
+        VERSION "0.1.0"
         ${RENUT_ICON_ARG})
 endif()
 
