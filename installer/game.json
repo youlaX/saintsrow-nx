@@ -1,0 +1,28 @@
+{
+  "title": "Saints Row",
+  "package": "saintsrow-nx",
+  "nro": "saintsrow-nx.nro",
+  "shaders": true,
+  "asis": [
+    "default\\.xex"
+  ],
+  "min_pack_size": 4096,
+  "zxc": [],
+  "lz4": [],
+  "skip": [
+    "\\$SystemUpdate/.*",
+    "layer1filler\\.bin",
+    "layer2filler\\.bin"
+  ],
+  "needs": [
+    "packfiles/shaders\\.vpp_xbox2",
+    "packfiles/misc\\.vpp_xbox2"
+  ],
+  "dlc": false,
+  "lsfg": false,
+  "texts": {
+    "game": "Your Xbox 360 disc of Saints Row (2006, the base version: no title update) as an <code>.iso</code>, or the folder it was extracted to (with <code>default.xex</code>, <code>packfiles/</code>, <code>videos/</code> and <code>data/</code>).",
+    "settings": "The game's settings, <code>saintsrow.toml</code>, sit beside the NRO; the in-game Switch menu changes the resolution, the graphics options and the frame rate target.",
+    "footer": "Saints Row is a trademark of its owners. saintsrow-nx is by youla. Not affiliated with or endorsed by Volition, THQ, Deep Silver, Microsoft or Nintendo."
+  }
+}

@@ -27,7 +27,8 @@ notes are in [docs/saintsrow-notes.md](docs/saintsrow-notes.md).
 
 ## Installing
 
-A web installer, which makes the Switch package from your own copy of the game in your browser, is being prepared.
+The web installer makes the Switch package from your own copy of the game, in your browser:
+**https://youlax.github.io/saintsrow-nx/** (its files are in [installer/](installer/)).
 
 ## Credits
 
