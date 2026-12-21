@@ -53,7 +53,7 @@ inline const char* const kMenuTextTable[kMenuLanguages][kMenuTextCount] = {
         "Menu colour", "Menu font",
         "Background opacity",
         "The game's language. System follows the console's language; a language the game does not have shows English.",
-        "30 fps keeps a steady pace. 60 fps lets the game go faster where it can (uneven on busy tracks). Off: no cap. 35-55: caps in between (on the 60 Hz screen they pace a little less evenly).",
+        "The game's frame rate target. 30 fps is the Xbox 360's and the steadiest; 60 fps is smoothest where the console keeps up. 40-50: in between (on the 60 Hz screen they pace a little less evenly). Cutscenes keep to 30. Applies at once.",
         "The size of the 3D image in handheld mode while handheld dynamic resolution is off. Lower is faster; the HUD "
         "and text stay sharp.",
         "The size of the 3D image on the TV while docked dynamic resolution is off. Lower is faster; the HUD and text "

@@ -109,6 +109,8 @@
 #define WIN32_LEAN_AND_MEAN 1
 #endif
 #include <windows.h>
+#undef near  // saintsrow-nx (2026-12-20): minwindef.h's; nv50_ir has variables of these names
+#undef far
 #include <intrin.h>
 #include <assert.h>
 

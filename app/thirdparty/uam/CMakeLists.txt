@@ -54,6 +54,10 @@ set_target_properties(uamlib PROPERTIES C_STANDARD 99 C_EXTENSIONS OFF CXX_STAND
 target_compile_definitions(uamlib PRIVATE "PACKAGE_STRING=\"uam 1.1.0\"" DESKTOP _USE_MATH_DEFINES
                                           # always: Mesa's asserts abort, and a Debug game build must not
                                           NDEBUG)
+# saintsrow-nx (2026-12-20): an MSVC-ABI host build: windows.h (c11/threads.h) without its min/max macros.
+if(WIN32 AND NOT MINGW)
+  target_compile_definitions(uamlib PRIVATE NOMINMAX strtok_r=strtok_s)
+endif()
 # banjo-nx: a Windows host (MinGW) has neither strchrnul (_GNU_SOURCE) nor posix_memalign; Mesa's own fallbacks
 # (util_strchrnul, _aligned_malloc) are used there.
 # Port 683 (prototype-nx, 2026-11-28): devkitPro's MSYS2 has no cmake in clang64, so tools/deko3d_build_tools.sh may configure
@@ -76,6 +80,10 @@ if(NOT DEFINED NX_ROOT)
   target_compile_definitions(uam_tool PRIVATE "PACKAGE_STRING=\"uam 1.1.0\"" DESKTOP NDEBUG)
   set_target_properties(uam_tool PROPERTIES OUTPUT_NAME uam CXX_STANDARD 11)
   target_compile_options(uam_tool PRIVATE -w)
+  if(WIN32 AND NOT MINGW)  # saintsrow-nx (2026-12-20): source/win/getopt.h, and windows.h without min/max
+    target_include_directories(uam_tool PRIVATE ${UAM_DIR}/source/win)
+    target_compile_definitions(uam_tool PRIVATE NOMINMAX _USE_MATH_DEFINES)
+  endif()
   target_link_libraries(uam_tool PRIVATE uamlib)
 endif()
 

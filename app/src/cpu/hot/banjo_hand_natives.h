@@ -100,7 +100,18 @@ enum : uint32_t {
   kXformChain = 21,  // katamari-nx (2026-11-01, rc10): sub_82277E70
   kBoxTest = 22,     // sub_82265C08
   kXlateMul = 23,    // sub_8223A970
-  kNatives = 24
+  kSrInflateFast = 24,   // saintsrow-nx (2026-12-21): sub_82656CA8
+  kSrInflateTable = 25,  // sub_826574A8
+  kSrSkin = 26,          // sub_82232D48
+  kSrClip = 27,          // sub_8264E598
+  kSrNoise = 28,         // sub_821342A8
+  kSrPlanes = 29,        // sub_82125E30
+  kSrFilter = 30,        // sub_82603670
+  kSrDistance = 31,      // sub_821287B0
+  kSrFilter2 = 32,       // sub_826039D8
+  kSrOneTap = 33,        // sub_82603EF0
+  kSrShadow = 34,        // sub_822447B0 (2026-12-21, the console's job-thread profile)
+  kNatives = 35
 };
 extern uint8_t g_state[kNatives];
 uint8_t Init(uint32_t which);
@@ -3182,6 +3193,8 @@ template <class S>
 }
 
 }  // namespace n_82265C08
+
+#include "cpu/hot/saintsrow_hand_natives.inc"  // saintsrow-nx (2026-12-21): Saints Row's own natives
 
 }  // namespace banjo::hand
 

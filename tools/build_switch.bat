@@ -15,6 +15,12 @@ rem   PGO profile: pgo\ (hooked) and pgo-inplace\ (in place), docs/building.md.
 rem Uses the VS-bundled CMake/Ninja (Windows paths) and devkitA64 GCC via the toolchain file.
 set "VSROOT=C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools"
 set "PATH=C:\Python314;%VSROOT%\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;%VSROOT%\Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja;%PATH%"
+rem saintsrow-nx (2026-12-20): or the tools folder next to the repo (SR_TOOLS; tools\pc_env.bat's), when it is there.
+if "%SR_TOOLS%"=="" set "SR_TOOLS=%~dp0..\..\tools"
+set "SWITCH_PY=C:/Python314/python.exe"
+rem (one-line ifs: PATH holds "(x86)", whose ")" would end a bracketed block)
+if exist "%SR_TOOLS%\cmake\bin\cmake.exe" set "PATH=%SR_TOOLS%\cmake\bin;%SR_TOOLS%\ninja;%SR_TOOLS%\python;%PATH%"
+if exist "%SR_TOOLS%\python\python.exe" set "SWITCH_PY=%SR_TOOLS:\=/%/python/python.exe"
 set "DEVKITPRO=C:/devkitPro"
 set "ROOT=%~dp0.."
 if "%NVK_SDK%"=="" set "NVK_SDK=C:/devkitPro/mesa-switch-main-nfsmw-source/mesa-switch-main/mesa-unified-install/opt/devkitpro/portlibs/switch"
@@ -24,7 +30,7 @@ if not exist "%BUILD_DIR%\CMakeCache.txt" (
   cmake -S "%ROOT%\app" -B "%BUILD_DIR%" -G Ninja -DCMAKE_BUILD_TYPE=Release ^
     "-DCMAKE_TOOLCHAIN_FILE=%ROOT%\tools\switch\cmake\switch-devkitA64.cmake" ^
     "-DREXSDK_DIR=%ROOT%\sdk" "-DREXGLUE_SWITCH_NVK_SDK=%NVK_SDK%" ^
-    -DPYTHON_EXECUTABLE=C:/Python314/python.exe -DPython3_EXECUTABLE=C:/Python314/python.exe %CMAKE_EXTRA% || exit /b 1
+    -DPYTHON_EXECUTABLE=%SWITCH_PY% -DPython3_EXECUTABLE=%SWITCH_PY% %CMAKE_EXTRA% || exit /b 1
 )
 rem renut-ultimate (2026-11-11, port 78; sasrt-nx's idea 27, its -GuardForms): GUARD_FORMS re-configures the folder only
 rem when its cache holds the other value (the hot sources then compile again in the other form).

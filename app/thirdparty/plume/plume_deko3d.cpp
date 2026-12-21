@@ -1223,7 +1223,52 @@ namespace plume {
     // folds) is the GPU's FMUL, made here the same way.
     static float rcpRounded(float x) { return float(1.0 / double(x)); }  // 1/x correctly rounded (double, then single)
 
+    // saintsrow-nx (2026-12-20, ARM profile out/emu_runs/sw9_profile: nextafterf was 14 % of the render thread): for a
+    // positive finite normal float, std::nextafter toward 0 is its bits minus one and toward infinity its bits plus one
+    // (the bits of positive floats are ordered as the floats). The factors here are 2/3 .. 65535/720, so every r stays
+    // a positive normal float; anything else takes std::nextafter as before.
+    static inline float nextDown(float r) {
+        uint32_t b;
+        memcpy(&b, &r, 4);
+        if (!(b > 0x00800000u && b < 0x7F800000u))
+            return std::nextafter(r, 0.0f);
+        --b;
+        memcpy(&r, &b, 4);
+        return r;
+    }
+    static inline float nextUp(float r) {
+        uint32_t b;
+        memcpy(&b, &r, 4);
+        if (!(b >= 0x00800000u && b < 0x7F7FFFFFu))
+            return std::nextafter(r, INFINITY);
+        ++b;
+        memcpy(&r, &b, 4);
+        return r;
+    }
+
+    static bool Deko3DTexelStepSizeCompute(uint32_t width, uint32_t height, uint32_t code, uint32_t heights, uint32_t out[2]);
+
+    // saintsrow-nx (2026-12-20): the answer is a pure function of its four arguments and is asked for on every draw of
+    // every texture: a small per-thread memo (direct mapped) in front of the computation.
     bool Deko3DTexelStepSize(uint32_t width, uint32_t height, uint32_t code, uint32_t heights, uint32_t out[2]) {
+        struct Entry {
+            uint32_t width, height, code, heights, out0, out1;
+            bool ok, used;
+        };
+        static thread_local Entry memo[64];
+        const uint32_t h = (width * 0x9E3779B1u) ^ (height * 0x85EBCA77u) ^ (code * 0xC2B2AE3Du) ^ (heights * 0x27D4EB2Fu);
+        Entry &e = memo[(h >> 26) & 63u];
+        if (e.used && e.width == width && e.height == height && e.code == code && e.heights == heights) {
+            out[0] = e.out0;
+            out[1] = e.out1;
+            return e.ok;
+        }
+        const bool ok = Deko3DTexelStepSizeCompute(width, height, code, heights, out);
+        e = Entry{width, height, code, heights, out[0], out[1], ok, true};
+        return ok;
+    }
+
+    static bool Deko3DTexelStepSizeCompute(uint32_t width, uint32_t height, uint32_t code, uint32_t heights, uint32_t out[2]) {
         out[0] = width;
         out[1] = height;
         if (width == 0 || height == 0 || width > (1u << 20) || height > (1u << 20))
@@ -1249,7 +1294,7 @@ namespace plume {
             uint32_t first = 0;
             float r = r0;
             for (int k = 0; k < 8; ++k)
-                r = std::nextafter(r, 0.0f);
+                r = nextDown(r);
             for (int k = -8; k <= 8; ++k) {
                 volatile float v = float(dims[c]) * r;  // the GPU's FMUL (round to nearest; no denormals here)
                 const float n = std::nearbyint(v);       // roundEven (the default rounding mode: ties to even)
@@ -1260,7 +1305,7 @@ namespace plume {
                     first = u;
                 else if (u != first)
                     return false;
-                r = std::nextafter(r, INFINITY);
+                r = nextUp(r);
             }
             out[c] = first;
         }

@@ -18,3 +18,457 @@
 # renut-ultimate (2026-12-10, game-code idea 121): the busy functions still without a copy, by the PGO run's activity
 # (at least 0.02 % each; not hooked or named by a source, not a member of a copy, over 12 instructions).
 # saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.
+82679ED0 PC profile (prof1): 35074 samples, 756 instructions
+826016B8 PC profile (prof1): 31708 samples, 1463 instructions
+82233168 PC profile (prof1): 15286 samples, 288 instructions
+82702900 PC profile (prof1): 5888 samples, 264 instructions
+82600798 PC profile (prof1): 5286 samples, 56 instructions
+8223E8D8 PC profile (prof1): 5002 samples, 896 instructions
+82245898 PC profile (prof1): 4606 samples, 289 instructions
+8223A720 PC profile (prof1): 4229 samples, 392 instructions
+82125A98 PC profile (prof1): 4212 samples, 221 instructions
+8262B850 PC profile (prof1): 4176 samples, 36 instructions
+826445E8 PC profile (prof1): 4167 samples, 59 instructions
+8222CEC0 PC profile (prof1): 3582 samples, 190 instructions
+8223CDA8 PC profile (prof1): 3437 samples, 97 instructions
+82196CD0 PC profile (prof1): 3272 samples, 184 instructions
+8214BE00 PC profile (prof1): 3202 samples, 73 instructions
+82603F98 PC profile (prof1): 3190 samples, 341 instructions
+82236CE8 PC profile (prof1): 3096 samples, 107 instructions
+821068F8 PC profile (prof1): 2683 samples, 271 instructions
+8222AB98 PC profile (prof1): 2512 samples, 72 instructions
+824A01E8 PC profile (prof1): 2446 samples, 61 instructions
+82126C30 PC profile (prof1): 2441 samples, 129 instructions
+8262E958 PC profile (prof1): 2337 samples, 63 instructions
+826306A8 PC profile (prof1): 2332 samples, 47 instructions
+82715AC0 PC profile (prof1): 2303 samples, 134 instructions
+827300A8 PC profile (prof1): 2197 samples, 996 instructions
+821340A8 PC profile (prof1): 2188 samples, 54 instructions
+82237270 PC profile (prof1): 2115 samples, 78 instructions
+8219DFC0 PC profile (prof1): 2095 samples, 78 instructions
+8251A260 PC profile (prof1): 1999 samples, 163 instructions
+82129CA0 PC profile (prof1): 1969 samples, 37 instructions
+82603C18 PC profile (prof1): 1921 samples, 91 instructions
+8251AA00 PC profile (prof1): 1808 samples, 188 instructions
+82127390 PC profile (prof1): 1680 samples, 273 instructions
+826792E8 PC profile (prof1): 1607 samples, 761 instructions
+8271FB38 PC profile (prof1): 1513 samples, 928 instructions
+82653798 PC profile (prof1): 1447 samples, 25 instructions
+826F16E0 PC profile (prof1): 1417 samples, 355 instructions
+825C2FA8 PC profile (prof1): 1406 samples, 50 instructions
+824A00D0 PC profile (prof1): 1373 samples, 61 instructions
+8223DA00 PC profile (prof1): 1294 samples, 708 instructions
+826003A0 PC profile (prof1): 1293 samples, 253 instructions
+82631950 PC profile (prof1): 1269 samples, 151 instructions
+8217B7E8 PC profile (prof1): 1222 samples, 155 instructions
+82233E70 PC profile (prof1): 1218 samples, 69 instructions
+8261F748 PC profile (prof1): 1128 samples, 203 instructions
+8223AE00 PC profile (prof1): 1084 samples, 118 instructions
+8262D330 PC profile (prof1): 1076 samples, 222 instructions
+8222A638 PC profile (prof1): 994 samples, 70 instructions
+82603AA8 PC profile (prof1): 989 samples, 91 instructions
+82188E98 PC profile (prof1): 971 samples, 39 instructions
+82233D50 PC profile (prof1): 944 samples, 40 instructions
+825D0D80 PC profile (prof1): 938 samples, 67 instructions
+8223FBB0 PC profile (prof1): 933 samples, 617 instructions
+8219F258 PC profile (prof1): 932 samples, 21 instructions
+82603D88 PC profile (prof1): 926 samples, 90 instructions
+8272C108 PC profile (prof1): 916 samples, 843 instructions
+82603740 PC profile (prof1): 914 samples, 166 instructions
+826F8B40 PC profile (prof1): 910 samples, 382 instructions
+82157220 PC profile (prof1): 889 samples, 221 instructions
+82644120 PC profile (prof1): 885 samples, 64 instructions
+820FE828 PC profile (prof1): 861 samples, 361 instructions
+826FA238 PC profile (prof1): 804 samples, 136 instructions
+826406C8 PC profile (prof1): 803 samples, 66 instructions
+82602E58 PC profile (prof1): 777 samples, 435 instructions
+825C4770 PC profile (prof1): 773 samples, 243 instructions
+8217D5C8 PC profile (prof1): 748 samples, 488 instructions
+825C6018 PC profile (prof1): 742 samples, 33 instructions
+8249FCB0 PC profile (prof1): 732 samples, 73 instructions
+8264EF48 PC profile (prof1): 710 samples, 67 instructions
+826FE078 PC profile (prof1): 709 samples, 15 instructions
+826F2230 PC profile (prof1): 708 samples, 101 instructions
+82190058 PC profile (prof1): 702 samples, 76 instructions
+82630C80 PC profile (prof1): 701 samples, 71 instructions
+8263BBC0 PC profile (prof1): 696 samples, 77 instructions
+82726850 PC profile (prof1): 691 samples, 726 instructions
+826F1F78 PC profile (prof1): 687 samples, 173 instructions
+8271F010 PC profile (prof1): 679 samples, 477 instructions
+8217EEC8 PC profile (prof1): 648 samples, 77 instructions
+82636980 PC profile (prof1): 645 samples, 40 instructions
+8262FE50 PC profile (prof1): 645 samples, 22 instructions
+8263BEB8 PC profile (prof1): 641 samples, 111 instructions
+826444F8 PC profile (prof1): 636 samples, 60 instructions
+8261F488 PC profile (prof1): 627 samples, 175 instructions
+826F9B28 PC profile (prof1): 623 samples, 451 instructions
+82650668 PC profile (prof1): 622 samples, 49 instructions
+825C4030 PC profile (prof1): 611 samples, 233 instructions
+8264F480 PC profile (prof1): 600 samples, 66 instructions
+820FD6F8 PC profile (prof1): 591 samples, 199 instructions
+8251A970 PC profile (prof1): 566 samples, 36 instructions
+826FA458 PC profile (prof1): 557 samples, 169 instructions
+825C2F38 PC profile (prof1): 552 samples, 28 instructions
+82233DF0 PC profile (prof1): 485 samples, 32 instructions
+826442F8 PC profile (prof1): 473 samples, 73 instructions
+82725CE0 PC profile (prof1): 448 samples, 224 instructions
+82654520 PC profile (prof1): 417 samples, 1314 instructions
+82636BB0 PC profile (prof1): 414 samples, 89 instructions
+825C29E8 PC profile (prof1): 404 samples, 63 instructions
+822613B8 PC profile (prof1): 392 samples, 73 instructions
+82122350 PC profile (prof1): 378 samples, 39 instructions
+82127F28 PC profile (prof1): 372 samples, 159 instructions
+825C2D60 PC profile (prof1): 352 samples, 26 instructions
+82682090 PC profile (prof1): 349 samples, 40 instructions
+82182610 PC profile (prof1): 349 samples, 41 instructions
+8217BE10 PC profile (prof1): 347 samples, 122 instructions
+826B1D70 PC profile (prof1): 345 samples, 195 instructions
+82248360 PC profile (prof1): 343 samples, 1236 instructions
+826373A8 PC profile (prof1): 331 samples, 65 instructions
+82158798 PC profile (prof1): 323 samples, 393 instructions
+8262F198 PC profile (prof1): 320 samples, 132 instructions
+8215E748 PC profile (prof1): 319 samples, 137 instructions
+82131A58 PC profile (prof1): 316 samples, 124 instructions
+824B0EE0 PC profile (prof1): 313 samples, 388 instructions
+82134470 PC profile (prof1): 309 samples, 75 instructions
+8272FF18 PC profile (prof1): 305 samples, 100 instructions
+826B6A20 PC profile (prof1): 302 samples, 225 instructions
+82731038 PC profile (prof1): 292 samples, 110 instructions
+826A3638 PC profile (prof1): 291 samples, 127 instructions
+82236C70 PC profile (prof1): 282 samples, 29 instructions
+826123B8 PC profile (prof1): 278 samples, 252 instructions
+82126B40 PC profile (prof1): 270 samples, 59 instructions
+82260C40 PC profile (prof1): 269 samples, 257 instructions
+82645940 PC profile (prof1): 269 samples, 47 instructions
+8249F690 PC profile (prof1): 253 samples, 83 instructions
+82603528 PC profile (prof1): 249 samples, 82 instructions
+822347C0 PC profile (prof1): 242 samples, 177 instructions
+823F8BC0 PC profile (prof1): 240 samples, 117 instructions
+826949F0 PC profile (prof1): 238 samples, 62 instructions
+8263A140 PC profile (prof1): 237 samples, 132 instructions
+8262E738 PC profile (prof1): 233 samples, 59 instructions
+821888C0 PC profile (prof1): 233 samples, 344 instructions
+8264E7A0 PC profile (prof1): 220 samples, 62 instructions
+8223E510 PC profile (prof1): 219 samples, 241 instructions
+821FD2C0 PC profile (prof1): 218 samples, 88 instructions
+8251B698 PC profile (prof1): 212 samples, 298 instructions
+8271F9B0 PC profile (prof1): 212 samples, 97 instructions
+821312E8 PC profile (prof1): 209 samples, 476 instructions
+824AB880 PC profile (prof1): 204 samples, 108 instructions
+8223F6D8 PC profile (prof1): 190 samples, 68 instructions
+8272AB10 PC profile (prof1): 182 samples, 149 instructions
+826F7628 PC profile (prof1): 180 samples, 326 instructions
+82152F80 PC profile (prof1): 179 samples, 217 instructions
+8262B6F8 PC profile (prof1): 178 samples, 86 instructions
+826FB568 PC profile (prof1): 175 samples, 41 instructions
+82636700 PC profile (prof1): 173 samples, 86 instructions
+826AE248 PC profile (prof1): 172 samples, 122 instructions
+826AD468 PC profile (prof1): 171 samples, 135 instructions
+820FD3C8 PC profile (prof1): 170 samples, 204 instructions
+82234628 PC profile (prof1): 166 samples, 102 instructions
+826F72D0 PC profile (prof1): 155 samples, 34 instructions
+8217BFF8 PC profile (prof1): 155 samples, 503 instructions
+826F1430 PC profile (prof1): 152 samples, 76 instructions
+821825C8 PC profile (prof1): 151 samples, 18 instructions
+82656B38 PC profile (prof1): 142 samples, 92 instructions
+82134888 PC profile (prof1): 142 samples, 85 instructions
+820FD1B0 PC profile (prof1): 141 samples, 134 instructions
+827594E8 PC profile (prof1): 140 samples, 53 instructions
+8219C248 PC profile (prof1): 133 samples, 448 instructions
+82251878 PC profile (prof1): 132 samples, 663 instructions
+825124C0 PC profile (prof1): 132 samples, 358 instructions
+82407190 PC profile (prof1): 118 samples, 835 instructions
+82190AD0 PC profile (prof1): 113 samples, 397 instructions
+82585380 PC profile (prof1): 110 samples, 1819 instructions
+822522D8 PC profile (prof1): 109 samples, 39 instructions
+82644220 PC profile (prof1): 109 samples, 53 instructions
+82101578 PC profile (prof1): 108 samples, 46 instructions
+826FCBC0 PC profile (prof1): 106 samples, 54 instructions
+826F7248 PC profile (prof1): 101 samples, 33 instructions
+826078F0 PC profile (prof1): 98 samples, 591 instructions
+82624938 PC profile (prof1): 96 samples, 37 instructions
+826F0F08 PC profile (prof1): 95 samples, 329 instructions
+8263D818 PC profile (prof1): 93 samples, 47 instructions
+8250F098 PC profile (prof1): 89 samples, 21 instructions
+8215E438 PC profile (prof1): 89 samples, 71 instructions
+826050D8 PC profile (prof1): 85 samples, 73 instructions
+82693610 PC profile (prof1): 85 samples, 48 instructions
+82182F18 PC profile (prof1): 84 samples, 34 instructions
+82174710 PC profile (prof1): 82 samples, 2502 instructions
+82612078 PC profile (prof1): 80 samples, 207 instructions
+8262A5D8 PC profile (prof1): 80 samples, 91 instructions
+8218F7F8 PC profile (prof1): 78 samples, 97 instructions
+8264E440 PC profile (prof1): 76 samples, 85 instructions
+8223AD40 PC profile (prof1): 73 samples, 47 instructions
+824AC5F8 PC profile (prof1): 72 samples, 197 instructions
+8262BB68 PC profile (prof1): 72 samples, 195 instructions
+82696378 PC profile (prof1): 71 samples, 15 instructions
+82513BC8 PC profile (prof1): 71 samples, 17 instructions
+823F8098 PC profile (prof1): 68 samples, 175 instructions
+8263BCF8 PC profile (prof1): 67 samples, 21 instructions
+8223CC80 PC profile (prof1): 66 samples, 73 instructions
+824AABA0 PC profile (prof1): 65 samples, 36 instructions
+82677B68 PC profile (prof1): 65 samples, 489 instructions
+8212AB18 PC profile (prof1): 65 samples, 104 instructions
+82643C68 PC profile (prof1): 64 samples, 14 instructions
+824A1220 PC profile (prof1): 64 samples, 62 instructions
+8250C620 PC profile (prof1): 61 samples, 75 instructions
+82448D18 PC profile (prof1): 60 samples, 26 instructions
+820FFD28 PC profile (prof1): 59 samples, 678 instructions
+825E7498 PC profile (prof1): 58 samples, 62 instructions
+8264F058 PC profile (prof1): 58 samples, 266 instructions
+82608230 PC profile (prof1): 56 samples, 261 instructions
+82565FD0 PC profile (prof1): 54 samples, 202 instructions
+82643CA0 PC profile (prof1): 54 samples, 103 instructions
+826F52B8 PC profile (prof1): 53 samples, 99 instructions
+82600218 PC profile (prof1): 53 samples, 97 instructions
+82547310 PC profile (prof1): 51 samples, 380 instructions
+820FD050 PC profile (prof1): 49 samples, 88 instructions
+82637C90 PC profile (prof1): 48 samples, 41 instructions
+8260EB00 PC profile (prof1): 47 samples, 57 instructions
+82234500 PC profile (prof1): 47 samples, 73 instructions
+82676840 PC profile (prof1): 45 samples, 119 instructions
+827595C0 PC profile (prof1): 43 samples, 110 instructions
+8260F6F0 PC profile (prof1): 42 samples, 109 instructions
+82725AD8 PC profile (prof1): 41 samples, 53 instructions
+823F8358 PC profile (prof1): 41 samples, 215 instructions
+823F86B8 PC profile (prof1): 41 samples, 79 instructions
+8219ED28 PC profile (prof1): 39 samples, 110 instructions
+824A6798 PC profile (prof1): 39 samples, 525 instructions
+8249FF40 PC profile (prof1): 39 samples, 100 instructions
+8251ACF8 PC profile (prof1): 39 samples, 145 instructions
+82127138 PC profile (prof1): 38 samples, 149 instructions
+8219D2B0 PC profile (prof1): 38 samples, 446 instructions
+826B0230 PC profile (prof1): 37 samples, 995 instructions
+8218D0C8 PC profile (prof1): 37 samples, 334 instructions
+82623D38 PC profile (prof1): 36 samples, 72 instructions
+825F7D60 PC profile (prof1): 36 samples, 133 instructions
+825EB8E8 PC profile (prof1): 36 samples, 68 instructions
+82234EC8 PC profile (prof1): 36 samples, 66 instructions
+826F3B88 PC profile (prof1): 35 samples, 213 instructions
+8217BD40 PC profile (prof1): 35 samples, 52 instructions
+826F9A00 PC profile (prof1): 34 samples, 73 instructions
+82199BF8 PC profile (prof1): 34 samples, 165 instructions
+82234A88 PC profile (prof1): 33 samples, 135 instructions
+8260D788 PC profile (prof1): 32 samples, 95 instructions
+826FCF90 PC profile (prof1): 31 samples, 47 instructions
+825F1E10 PC profile (prof1): 30 samples, 232 instructions
+8262BE78 PC profile (prof1): 27 samples, 105 instructions
+82645C50 PC profile (prof1): 26 samples, 75 instructions
+8223AFD8 PC profile (prof1): 26 samples, 85 instructions
+82127C00 PC profile (prof1): 25 samples, 47 instructions
+826FB4A8 PC profile (prof1): 25 samples, 48 instructions
+82601540 PC profile (prof1): 24 samples, 93 instructions
+82724498 PC profile (prof1): 24 samples, 974 instructions
+826F8108 PC profile (prof1): 24 samples, 90 instructions
+82587F98 PC profile (prof1): 23 samples, 486 instructions
+8269D480 PC profile (prof1): 23 samples, 479 instructions
+8264EB98 PC profile (prof1): 23 samples, 163 instructions
+821056C0 PC profile (prof1): 22 samples, 180 instructions
+820FF5B8 PC profile (prof1): 22 samples, 82 instructions
+82433BD8 PC profile (prof1): 22 samples, 437 instructions
+826FD050 PC profile (prof1): 22 samples, 61 instructions
+82631070 PC profile (prof1): 22 samples, 142 instructions
+8227F750 PC profile (prof1): 22 samples, 286 instructions
+822752E8 PC profile (prof1): 21 samples, 509 instructions
+8219E230 PC profile (prof1): 21 samples, 83 instructions
+823F8810 PC profile (prof1): 21 samples, 66 instructions
+82192490 PC profile (prof1): 19 samples, 240 instructions
+822624E0 PC profile (prof1): 19 samples, 72 instructions
+8267DE48 PC profile (prof1): 19 samples, 193 instructions
+82191FB0 PC profile (prof1): 18 samples, 205 instructions
+821053A8 PC profile (prof1): 17 samples, 198 instructions
+821283C0 PC profile (prof1): 17 samples, 83 instructions
+82127830 PC profile (prof1): 17 samples, 53 instructions
+82610528 PC profile (prof1): 16 samples, 105 instructions
+82732FD8 PC profile (prof1): 16 samples, 453 instructions
+822EE5E8 PC profile (prof1): 16 samples, 238 instructions
+821771A8 PC profile (prof1): 15 samples, 504 instructions
+82128E08 PC profile (prof1): 15 samples, 149 instructions
+826251F0 PC profile (prof1): 14 samples, 261 instructions
+820FFAE8 PC profile (prof1): 14 samples, 59 instructions
+826F40E0 PC profile (prof1): 14 samples, 213 instructions
+822ECDB0 PC profile (prof1): 14 samples, 936 instructions
+82106E98 PC profile (prof1): 13 samples, 206 instructions
+825E6598 PC profile (prof1): 13 samples, 133 instructions
+82176E40 PC profile (prof1): 13 samples, 217 instructions
+82641418 PC profile (prof1): 13 samples, 51 instructions
+82720AD8 PC profile (prof1): 12 samples, 70 instructions
+8218CF98 PC profile (prof1): 12 samples, 40 instructions
+8227E720 PC profile (prof1): 12 samples, 204 instructions
+82519D18 PC profile (prof1): 12 samples, 44 instructions
+8227E450 PC profile (prof1): 11 samples, 179 instructions
+820FCD90 PC profile (prof1): 10 samples, 175 instructions
+8260F5B0 PC profile (prof1): 10 samples, 79 instructions
+826F3EE0 PC profile (prof1): 10 samples, 128 instructions
+82261278 PC profile (prof1): 10 samples, 79 instructions
+822E3C10 PC profile (prof1): 10 samples, 422 instructions
+82641370 PC profile (prof1): 10 samples, 41 instructions
+82600BF8 PC profile (prof1): 9 samples, 83 instructions
+82623C00 PC profile (prof1): 9 samples, 50 instructions
+8262D6A8 PC profile (prof1): 9 samples, 297 instructions
+82101630 PC profile (prof1): 9 samples, 48 instructions
+8225C228 PC profile (prof1): 9 samples, 72 instructions
+8251C6E0 PC profile (prof1): 9 samples, 479 instructions
+820FB170 PC profile (prof1): 8 samples, 101 instructions
+8260D410 PC profile (prof1): 8 samples, 65 instructions
+8214FD68 PC profile (prof1): 8 samples, 1169 instructions
+8215CE40 PC profile (prof1): 8 samples, 229 instructions
+82177998 PC profile (prof1): 8 samples, 287 instructions
+8249F7E0 PC profile (prof1): 8 samples, 190 instructions
+8264E988 PC profile (prof1): 8 samples, 72 instructions
+8262C798 PC profile (prof1): 7 samples, 50 instructions
+826FD738 PC profile (prof1): 7 samples, 320 instructions
+825EFE30 PC profile (prof1): 7 samples, 44 instructions
+8260D2D8 PC profile (prof1): 6 samples, 78 instructions
+82625608 PC profile (prof1): 6 samples, 222 instructions
+82519C58 PC profile (prof1): 6 samples, 47 instructions
+82105990 PC profile (prof1): 5 samples, 74 instructions
+826250F0 PC profile (prof1): 5 samples, 64 instructions
+826F8780 PC profile (prof1): 5 samples, 132 instructions
+820FA530 PC profile (prof1): 5 samples, 288 instructions
+8260C260 PC profile (prof1): 5 samples, 46 instructions
+82133FF0 PC profile (prof1): 5 samples, 45 instructions
+8260F430 PC profile (prof1): 4 samples, 95 instructions
+826FD2F8 PC profile (prof1): 4 samples, 147 instructions
+820FF990 PC profile (prof1): 4 samples, 50 instructions
+8262CC98 PC profile (prof1): 4 samples, 114 instructions
+8260F370 PC profile (prof1): 4 samples, 47 instructions
+8244C3C8 PC profile (prof1): 4 samples, 40 instructions
+82625980 PC profile (prof1): 4 samples, 53 instructions
+8251C1E8 PC profile (prof1): 4 samples, 42 instructions
+825F21B0 PC profile (prof1): 3 samples, 66 instructions
+821067D0 PC profile (prof1): 3 samples, 74 instructions
+82624F80 PC profile (prof1): 3 samples, 92 instructions
+825F7F78 PC profile (prof1): 3 samples, 86 instructions
+825F68C8 PC profile (prof1): 3 samples, 317 instructions
+826FCE58 PC profile (prof1): 2 samples, 76 instructions
+82624DC0 PC profile (prof1): 2 samples, 111 instructions
+8260C0F0 PC profile (prof1): 2 samples, 57 instructions
+8218F648 PC profile (prof1): 2 samples, 108 instructions
+820FC228 PC profile (prof1): 1 samples, 139 instructions
+825F2F60 PC profile (prof1): 1 samples, 65 instructions
+825F3730 PC profile (prof1): 1 samples, 181 instructions
+825F6FB0 PC profile (prof1): 1 samples, 354 instructions
+82606678 PC profile (prof1): 1 samples, 86 instructions
+826389A0 PC profile (prof1): 1 samples, 149 instructions
+826532B0 PC profile (prof1): 1 samples, 199 instructions
+820FDAE8 PC profile (prof1): 1 samples, 301 instructions
+820FF868 PC profile (prof1): 1 samples, 46 instructions
+8262CAC0 PC profile (prof1): 1 samples, 117 instructions
+8262EA58 PC profile (prof1): 1 samples, 63 instructions
+825F61A0 PC profile (prof1): 1 samples, 55 instructions
+82606580 PC profile (prof1): 1 samples, 61 instructions
+825F7AD8 PC profile (prof1): 1 samples, 56 instructions
+825FFEE0 PC profile (prof1): 1 samples, 130 instructions
+82624CC0 PC profile (prof1): 1 samples, 64 instructions
+825CBB70 PC profile (prof1): 1 samples, 67 instructions
+821018D0 PC profile (prof1): 1 samples, 109 instructions
+825EB438 PC profile (prof1): 1 samples, 55 instructions
+825F7568 PC profile (prof1): 1 samples, 64 instructions
+# saintsrow-nx (2026-12-20, PC verify out/pc_runs/verify1): 8262F500 (a store differed) and 82240558 (stores before a stop differed) left out.
+825C2AE8 30 console samples, 134 instructions, 3 direct callees
+827983E8 18 console samples, 612 instructions, 2 direct callees
+82790440 16 console samples, 1984 instructions, 13 direct callees
+8212A008 14 console samples, 368 instructions, 4 direct callees
+826789F0 9 console samples, 238 instructions, 3 direct callees
+82725BB0 8 console samples, 76 instructions, 0 direct callees
+82798D78 7 console samples, 328 instructions, 2 direct callees
+82107AB0 7 console samples, 64 instructions, 0 direct callees
+82647B18 7 console samples, 226 instructions, 5 direct callees
+824EE978 6 console samples, 306 instructions, 6 direct callees
+8264B588 6 console samples, 40 instructions, 1 direct callees
+82746CA8 6 console samples, 2550 instructions, 8 direct callees
+822743B8 6 console samples, 46 instructions, 0 direct callees
+8218F980 6 console samples, 66 instructions, 1 direct callees
+82634FF8 4 console samples, 66 instructions, 1 direct callees
+82587648 4 console samples, 40 instructions, 1 direct callees
+8262A748 4 console samples, 72 instructions, 0 direct callees
+82232598 4 console samples, 362 instructions, 6 direct callees
+8264D168 4 console samples, 112 instructions, 1 direct callees
+82698EF0 4 console samples, 54 instructions, 1 direct callees
+820D28E0 4 console samples, 278 instructions, 8 direct callees
+82260110 4 console samples, 162 instructions, 6 direct callees
+824A6250 4 console samples, 260 instructions, 4 direct callees
+82183DC0 4 console samples, 42 instructions, 2 direct callees
+82234DE8 4 console samples, 56 instructions, 3 direct callees
+826460D8 4 console samples, 46 instructions, 1 direct callees
+82798060 3 console samples, 226 instructions, 2 direct callees
+8250C050 3 console samples, 40 instructions, 0 direct callees
+8278D980 2 console samples, 408 instructions, 3 direct callees
+82795550 2 console samples, 264 instructions, 2 direct callees
+82796228 2 console samples, 52 instructions, 0 direct callees
+826479A8 2 console samples, 92 instructions, 4 direct callees
+822614E0 2 console samples, 40 instructions, 0 direct callees
+826480C0 2 console samples, 80 instructions, 5 direct callees
+821F81A8 2 console samples, 906 instructions, 26 direct callees
+82704260 2 console samples, 50 instructions, 2 direct callees
+82647848 2 console samples, 88 instructions, 4 direct callees
+8248EFB8 2 console samples, 516 instructions, 7 direct callees
+82490D98 2 console samples, 196 instructions, 2 direct callees
+825C7230 2 console samples, 84 instructions, 1 direct callees
+8253AA80 2 console samples, 82 instructions, 0 direct callees
+82635100 2 console samples, 48 instructions, 0 direct callees
+82517320 2 console samples, 58 instructions, 0 direct callees
+8254E790 2 console samples, 98 instructions, 0 direct callees
+8262C658 2 console samples, 48 instructions, 0 direct callees
+82737460 2 console samples, 178 instructions, 0 direct callees
+8262E618 2 console samples, 52 instructions, 0 direct callees
+820D9458 2 console samples, 402 instructions, 16 direct callees
+824AAA10 2 console samples, 100 instructions, 6 direct callees
+823FDA30 2 console samples, 110 instructions, 5 direct callees
+82678688 2 console samples, 218 instructions, 4 direct callees
+82289F50 2 console samples, 732 instructions, 14 direct callees
+824658B8 2 console samples, 74 instructions, 6 direct callees
+82749480 2 console samples, 902 instructions, 2 direct callees
+824B64D0 2 console samples, 116 instructions, 2 direct callees
+8267B050 2 console samples, 346 instructions, 5 direct callees
+820B0628 2 console samples, 56 instructions, 0 direct callees
+826EC8C8 2 console samples, 40 instructions, 2 direct callees
+82277618 2 console samples, 102 instructions, 1 direct callees
+8254D008 2 console samples, 566 instructions, 12 direct callees
+8253DE30 2 console samples, 562 instructions, 27 direct callees
+8256A248 2 console samples, 192 instructions, 8 direct callees
+826DBE48 2 console samples, 42 instructions, 1 direct callees
+822335E8 2 console samples, 44 instructions, 7 direct callees
+82275E78 2 console samples, 918 instructions, 23 direct callees
+82648C70 2 console samples, 68 instructions, 1 direct callees
+82261048 2 console samples, 140 instructions, 5 direct callees
+8267EC58 2 console samples, 134 instructions, 2 direct callees
+8268CBD0 2 console samples, 150 instructions, 2 direct callees
+823FDCE0 2 console samples, 172 instructions, 4 direct callees
+8250DE48 2 console samples, 42 instructions, 1 direct callees
+82706BC0 2 console samples, 48 instructions, 9 direct callees
+825823C8 2 console samples, 84 instructions, 1 direct callees
+826F46D0 2 console samples, 60 instructions, 2 direct callees
+824ACCD0 2 console samples, 112 instructions, 5 direct callees
+82441B00 2 console samples, 1150 instructions, 62 direct callees
+82408F38 2 console samples, 108 instructions, 6 direct callees
+824F8EA0 2 console samples, 146 instructions, 9 direct callees
+8267D878 2 console samples, 372 instructions, 6 direct callees
+824A8140 2 console samples, 196 instructions, 8 direct callees
+826C3B98 2 console samples, 52 instructions, 3 direct callees
+8222D2E0 2 console samples, 46 instructions, 0 direct callees
+826B8300 2 console samples, 136 instructions, 8 direct callees
+82153650 2 console samples, 68 instructions, 1 direct callees
+8268FAA0 2 console samples, 44 instructions, 0 direct callees
+826FCC98 2 console samples, 54 instructions, 0 direct callees
+82262780 2 console samples, 58 instructions, 0 direct callees
+8213CD28 2 console samples, 278 instructions, 7 direct callees
+822496C0 2 console samples, 360 instructions, 19 direct callees
+8212BC88 2 console samples, 50 instructions, 1 direct callees
+8227DCF0 2 console samples, 78 instructions, 7 direct callees
+82702D20 2 console samples, 44 instructions, 0 direct callees
+826E4E50 2 console samples, 80 instructions, 0 direct callees
+826446F8 2 console samples, 66 instructions, 0 direct callees
+825EB2C8 2 console samples, 40 instructions, 0 direct callees
+82231E50 2 console samples, 60 instructions, 2 direct callees
+82272898 1 console samples, 220 instructions, 0 direct callees
+82759138 1 console samples, 236 instructions, 9 direct callees
+826E5218 1 console samples, 88 instructions, 2 direct callees
+820D4228 1 console samples, 62 instructions, 1 direct callees
+8219A1C0 1 console samples, 368 instructions, 7 direct callees
+# out: 8262F500 the PC verify (verify1, verify2) found a NaN of the other sign at r3+0 (a zero-length vector normalised)
+# out: 82240558 the PC verify (verify1) found stores before a stop that differ
+# saintsrow-nx (2026-12-21): 82260398 and 826D3D78 left out: the guard (out/pc_runs/guard_natives2) found real differences
+# (82260398 stored 0xff where the original stores 0x7f; 826D3D78 flushed a denormal f10 to zero), 3 passes in a row.

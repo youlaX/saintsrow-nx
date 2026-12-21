@@ -21,6 +21,7 @@
 #include <map>  // S4ep2-XBLA-nx: DeclarationWithShaderInputsLocked
 #include <memory>
 #include <mutex>
+#include <unordered_set>
 #include <shared_mutex>  // blur-nx (2026-11-13, #13's fix)
 #include <tuple>  // S4ep2-XBLA-nx: DeclarationWithShaderInputsLocked
 #include <unordered_map>
@@ -192,9 +193,9 @@ void ReleaseHostShader(ShaderRecord *record) {
 // 0x826375D8) lay out a shader object: the container's virtual part copied
 // after the D3D header, and a pointer to its physical part (literal constants
 // and microcode). Objects in bundles have the same layout.
-constexpr u32 kVertexShaderContainer = 0x368;
-constexpr u32 kVertexShaderPhysical = 0x20;
-constexpr u32 kPixelShaderContainer = 0x28;
+constexpr u32 kVertexShaderContainer = 0x250;  // saintsrow-nx: this XDK's object (Katamari 0x368; a dump of AE5C6040)
+constexpr u32 kVertexShaderPhysical = 0x30;   // saintsrow-nx (Katamari 0x20)
+constexpr u32 kPixelShaderContainer = 0x38;    // saintsrow-nx (Katamari 0x28; its physical part stays at +0x18)
 constexpr u32 kPixelShaderPhysical = 0x18;
 
 // Guest shader objects registered in place, by object address. The render
@@ -996,14 +997,48 @@ void XGRegisterPixelShader_hook(u32 shader, u32 physical) {
   RegisterGuestShader(shader, physical, true);
 }
 
+// saintsrow-nx (2026-12-20): Saints Row lays its shaders out itself (its own XGRegisterVertexShader and
+// XGRegisterPixelShader, not hooked: their addresses are not mapped), so Renut had no record of them and dropped nearly
+// every draw ("no shader record"). A shader set that Renut never saw is registered here, once, from the header the
+// game's XGRegister wrote (its physical part at +0x20 for a vertex shader, +0x18 for a pixel shader; the container
+// after the object). Shaders made by the hooked D3DDevice_Create*Shader are noted as seen and left alone.
+std::mutex g_seen_shaders_mutex;
+std::unordered_set<u32> g_seen_shaders;
+bool MarkShaderSeen(u32 shader_va) {
+  std::lock_guard lock(g_seen_shaders_mutex);
+  return g_seen_shaders.insert(shader_va).second;
+}
+void EnsureInPlaceShader(u32 shader_va, bool pixel) {
+  if (!shader_va)
+    return;
+  const ShaderCacheEntry *entry = nullptr;
+  if (InPlaceShaderEntry(shader_va, pixel ? RecordKind::PixelShader : RecordKind::VertexShader, &entry))
+    return;
+  if (!MarkShaderSeen(shader_va))
+    return;
+  const auto *words = GuestPtr<const be_u32>(shader_va);
+  if (!words || u32(words[0]) != (pixel ? 7u : 6u))
+    return;
+  const u32 physical = pixel ? u32(words[6]) : u32(words[kVertexShaderPhysical / 4]);
+  static std::atomic<u32> registered{0};
+  if (registered.fetch_add(1, std::memory_order_relaxed) < 4)
+    RGPU_INFO("[renut] {} shader {:08X} laid out by the game (physical {:08X}): registered at its first use",
+              pixel ? "pixel" : "vertex", shader_va, physical);
+  RegisterGuestShader(shader_va, physical, pixel);
+}
+
 // D3DVertexShader *D3DDevice_CreateVertexShader(const DWORD *pFunction) [0x826377C0]
 u32 D3DDevice_CreateVertexShader_hook(mapped_u32 function) {
-  return CreateShaderRecord(static_cast<const be_u32 *>(function), false);
+  const u32 shader = CreateShaderRecord(static_cast<const be_u32 *>(function), false);
+  MarkShaderSeen(shader);  // saintsrow-nx: EnsureInPlaceShader leaves it alone
+  return shader;
 }
 
 // D3DPixelShader *D3DDevice_CreatePixelShader(const DWORD *pFunction) [0x826375D8]
 u32 D3DDevice_CreatePixelShader_hook(mapped_u32 function) {
-  return CreateShaderRecord(static_cast<const be_u32 *>(function), true);
+  const u32 shader = CreateShaderRecord(static_cast<const be_u32 *>(function), true);
+  MarkShaderSeen(shader);  // saintsrow-nx: EnsureInPlaceShader leaves it alone
+  return shader;
 }
 
 // D3DVertexDeclaration *D3DDevice_CreateVertexDeclaration(
@@ -1152,3 +1187,8 @@ BANJO_RENUT_UNHOOKED_HOOK(sub_824D4C50, D3DDevice_CreateVertexDeclaration_hook);
 BANJO_RENUT_UNHOOKED_HOOK(sub_8263FBD0, D3DVertexShader_Bind_hook);  // D3DVertexShader_Bind  // katamari-nx: not hooked (D3DVertexShader_Bind: no clear counterpart (sig 0.35/0.28))
 BANJO_RENUT_UNHOOKED_HOOK(sub_824D4838, XGRegisterVertexShader_hook);  // XGRegisterVertexShader  // katamari-nx: N&B sub_826376C8, signature 0.91 (next 0.32)  // saintsrow-nx: Katamari sub_824D4838; not placed
 BANJO_RENUT_UNHOOKED_HOOK(sub_826375A0, XGRegisterPixelShader_hook);  // XGRegisterPixelShader  // katamari-nx: not hooked (XGRegisterPixelShader: no counterpart (sig 0.26))
+
+// saintsrow-nx (2026-12-20): for the set-shader hooks (draw.cpp).
+void RenutEnsureInPlaceShader(u32 shader_va, bool pixel) {
+  EnsureInPlaceShader(shader_va, pixel);
+}

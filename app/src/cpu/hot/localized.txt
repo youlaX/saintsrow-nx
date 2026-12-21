@@ -9,3 +9,20 @@
 # 108 hooks of their own for the SDK library natives of hand.txt (the source game lists them too).
 # <<< katamari SDK natives
 # saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.
+# saintsrow-nx (2026-12-20): Saints Row's memset, so its hand-written native (hand.txt) runs in the Switch build too (in place, no hooks); the ARM profile sw9 showed it as generated code (16 % of a job thread).
+82702DD0 C runtime memset (hand-written native, banjo-nx's)
+# saintsrow-nx (2026-12-21, the user: "hand optimise 10 hot functions"): the hooks of Saints Row's own hand-written natives
+# (hand.txt; app/src/cpu/hot/saintsrow_hand_natives.inc), moved here from the bulk list.
+82656CA8 zlib inflate_fast (packfile streaming; hand-written native)
+826574A8 zlib inflate_table (hand-written native)
+82232D48 CPU skinning of a mesh piece (hand-written native)
+8264E598 polygon clip against a plane (hand-written native)
+821342A8 2D gradient noise (hand-written native)
+82125E30 points against an object's planes (hand-written native)
+82603670 audio decoder two-tap ring filter (hand-written native)
+821287B0 distance between two points (hand-written native)
+826039D8 audio decoder two-tap ring filter, 2048 ring (hand-written native)
+82603EF0 audio decoder one-tap pair (hand-written native)
+# saintsrow-nx (2026-12-21, "Start the deep work"): the shadow volume builder, the job threads' hottest function on the console
+# (console run 7, 31 % of a core); moved here from the bulk list for its hand-written native.
+822447B0 stencil shadow volume of a mesh piece (hand-written native)

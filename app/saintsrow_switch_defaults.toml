@@ -64,21 +64,26 @@ banjo_ring_bound_plan_memo = true
 banjo_ring_estimator_reason = true
 banjo_gpu_resolve_draw = true
 banjo_gpu_edram4_clear_color0 = true
-banjo_gpu_push_once = true
-banjo_gpu_pass_narrow_end = true
+banjo_gpu_push_once = false  # console run 7 (batch 2): lighting wrong in character creation with these four on
+banjo_gpu_pass_narrow_end = false
+# saintsrow-nx (2026-12-21, the user: "you can use the gpu offical stock boost"): handheld asks for Nintendo's official
+# 460.8 MHz GPU profile (apm 0x92220008, memory unchanged at 1331.2 MHz; sdk/src/ui/switch_apm.cpp). Docked: nothing.
 banjo_gpu_boost = true
-banjo_gpu_blend_skip = true
+# saintsrow-nx (2026-12-21, the user's console: "it keeps going for high clock speeds on its own"): no FastLoad boost mode
+# while a draw waits for a shader compile (CPU 1785 MHz, the GPU dropped to 76.8 MHz). The shaders ship precompiled.
+banjo_deko3d_compile_wait_boost = false
+banjo_gpu_blend_skip = false
 banjo_gpu_structured_cf = true
 banjo_gpu_texcoords_unswapped = true
 banjo_gpu_no_texture_signs = true
-banjo_gpu_identity_remap = true
-banjo_gpu_index_base_held = true
+banjo_gpu_identity_remap = false  # console run 7 (batch 2): lighting wrong in character creation with these four on
+banjo_gpu_index_base_held = false  # console run 7 (batch 2): lighting wrong in character creation with these four on
 banjo_gpu_early_alpha = true
 banjo_cpu_guest_cas_no_barrier = true
 kernel_critsec_pcr_owner = true
 thread_signal_skip_idle = true
 banjo_native_partial_resolve_inside = true
-banjo_gpu_nvk_draw_contract = true
+banjo_gpu_nvk_draw_contract = false
 banjo_native_resolved_retire_idle = true
 banjo_native_resolved_idle_frames = 3600
 banjo_native_resolved_budget_mb = 128
@@ -185,9 +190,13 @@ banjo_renut_smaa = true
 # The user (2026-12-18): SMAA, FXAA and the upscale hooked to Katamari's frame (an emulator draw log): the copy of the
 # depth-of-field composite back into the scene's target before the HUD, counted only after that composite (the copy shader
 # is also every frame's final copy, the 2D menus' too), and the final copy drawn at the display's resolution.
-banjo_renut_smaa_after_ps = "1A1FE07D0DD2A67A"
-banjo_renut_composite_after_ps = "1A1FE07D0DD2A67A:464A90A8C7EB2388"
-banjo_renut_ui_follow_ps = "1A1FE07D0DD2A67A"
+# saintsrow-nx (2026-12-20, PC draw logs of a cutscene and of gameplay): Saints Row's 3D image ends with the bloom
+# add (10C507F19C33F5D6) into the screen target, after the 256x256 bloom passes (B1BEE9E8F215EF78); the HUD follows. The
+# same add shader runs once earlier in the frame, so it counts only after the bloom passes. No final copy to follow: the
+# screen target is resolved to the front buffer, so banjo_renut_ui_follow_ps stays empty. SMAA checked on PC (every
+# gameplay frame); the internal resolution acts on deko3d only (not checked yet).
+banjo_renut_smaa_after_ps = "10C507F19C33F5D6"
+banjo_renut_composite_after_ps = "10C507F19C33F5D6:B1BEE9E8F215EF78"
 banjo_renut_fur_shells_percent = 75
 banjo_renut_portrait_fur_shells_percent = 50
 banjo_renut_portrait_msaa_samples = 2
@@ -199,7 +208,11 @@ banjo_renut_display_height_docked = 1080
 # 30 fps cap (saintsrow_frame_rate = "30") with one generated frame between each. LSFG needs the shader cache the player
 # prepares from their own Lossless.dll (sdmc:/config/lsfg/); without it the game shows its 30 real frames.
 banjo_renut_upscale_filter = 6
-renut_lsfg_mode = 1
+# saintsrow-nx (2026-12-20, the user: "Render the resolution as is and enabling 60 fps should work normally"): the
+# game at 60 real frames a second, at the full 720p handheld / 1080p docked render. LSFG off: with 60 real frames there
+# is no room for a generated one on a 60 Hz screen.
+saintsrow_frame_rate = "60"
+renut_lsfg_mode = 0
 banjo_renut_host_mips = false
 banjo_deko3d_async_variants = true
 banjo_renut_stall_present = false
@@ -245,3 +258,58 @@ katamari_hand_matrix_multiply = true
 katamari_hand_matrix_translation = true
 katamari_hand_sphere_box = false
 banjo_xma_frame_cache = false
+
+# saintsrow-nx (2026-12-21, the user's console: "the game sound stutters a lot"). rex_profile.log showed audout asking
+# for data the game had not mixed yet ("requests without data", up to 64 in 10 s) whenever the game fell under ~15 fps:
+# the game's own audio thread was not getting the CPU in time. A deeper cushion (16 frames = 85 ms, was 53 ms) and the
+# game's audio-submitting thread on the fourth core (evil_within-nx's port 910), away from the busy game cores.
+audio_switch_frames_in_queue = 16
+audio_guest_threads_system_core = true
+# saintsrow-nx (2026-12-21, the city run console_run4: 232 of the 300 slow SD reads were 128 KB pieces of
+# sr_city_stream / cmesh_stream read one after another, about 14 ms each): a 1 MB read-ahead window per streamed file
+# (reads of up to 256 KB, a quarter of it, are answered from it), so one SD read serves eight of the streamer's pieces.
+# A file read out of order switches its window off after 8 fills without hits (host_path_file.cpp); 16 windows at most.
+masseffect_io_window_kb = 1024
+# 2026-12-21: these 12 GPU speed-ups off together fix the Switch's outdoor lighting (ground leaf shadows drawn as
+# solid triangles, the scene too dark). Found in Ryujinx outside the church; the PC never showed it. One of them is the
+# cause: the rest can come back once it is narrowed down.
+banjo_gpu_bone_padding = false  # console run 7 (batch 2): lighting wrong in character creation with these four on
+banjo_gpu_fetch_spec = false
+banjo_gpu_tess_grid = false
+banjo_renut_linked_stages = false
+banjo_renut_precise_barriers = false
+masseffect_native_vs_pruned_outputs = false
+
+# 2026-12-21, GPU batch 1 (pixel-identical renderer options, each described as giving the same pixels; on for the console
+# test). The in-run A/B list below times each one that can switch mid-run: the log's "[renut A/B]" lines.
+sasrt_gpu_tiled_cache = true
+sasrt_gpu_lazy_depth_resolve = true
+renut_ms_resolve_draw = true
+renut_ms_resolve_draw_check = true
+asura_deko3d_vtx_state_dedupe = true
+deadpool_drop_unused_depth = true
+asura_renut_clear_binds_cleared_only = true
+ssasr_ui_depth_partial = true
+ssasr_handover_pingpong = true
+renut_resolve_clear_joins = false  # batch 1 console run 6: slower on/off (render +8 %)
+renut_chunk_vertex_streams = false  # batch 1 console run 6: slower on/off (+4 %)
+renut_upload_clean_evict = false  # batch 1 console run 6: slower on/off (+10 %)
+renut_kick_copies_off_thread = true
+renut_fetch_cache_small_only = false  # batch 1 console run 6: slower on/off (+23 % GPU a draw)
+renut_groups_uncompared = true
+vivapinata_shader_noearly = true
+renut_chain_resume = false  # batch 1 console run 6: slower on/off (+7 %, render +9 %)
+renut_es_last_entry = true
+renut_setter_device_cached = false  # batch 1 console run 6: slower on/off (+2 %)
+renut_kept_headers_prefetch = true
+ilomilo_renut_rect_depth_clamp = true
+banjo_renut_ab_targets = ""  # final test build: no A/B halves
+banjo_renut_ab_s = 3
+
+# 2026-12-21, GPU batch 2: uam's register-pressure passes, the shared scoreboard barrier, uniform phis and the 40-register
+# rescue (flags 13708735: the cache deko3d_shaders_f13708735.bin, built on the PC from the console's pipeline list).
+# Same results by design. PC check (tools/deko3d_shader_stats.py): the heaviest pixel shaders 49 -> 36-40 GPRs.
+banjo_deko3d_uam_pressure = true
+dmc_deko3d_uam_shared_barrier = true
+dmc_deko3d_uam_uniform_phi = true
+dmc_deko3d_uam_rescue_40 = true

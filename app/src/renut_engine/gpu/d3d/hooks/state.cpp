@@ -930,6 +930,39 @@ void GpuLoadShaderConstantF4Pointer(u32 device_va, u32 pixel, u32 start, u32 cou
   }                                                                                                                 \
   BANJO_RENUT_HOOK(subroutine, renut_gpu_load_constants_##subroutine)
 
+// saintsrow-nx (2026-12-20): Saints Row's XDK has D3DDevice_GpuLoadShaderConstantF4 (825DAE10: r3 device, r4 0 vertex /
+// 1 pixel, r5 first register, r6 the data's address, r7 float4 count; SaintsRow-XEXRecomp: "skinning bones loaded by
+// the GPU from memory"), which writes a LOAD_ALU_CONSTANT packet into the ring and nothing into the device. Renut never
+// read it, so every skinned character (82233780's bones, 192 registers from c52) drew with stale constants: spikes
+// across the screen. The constants are copied into the device as the Pointer form's handler does.
+namespace {
+void SaintsRowGpuLoadShaderConstantF4(u32 device_va, u32 pixel, u32 start, u32 data_va, u32 count) {
+  auto *device = GuestPtr<d3d::Device>(device_va);
+  const u8 *data = data_va ? GuestPtr<const u8>(data_va) : nullptr;
+  if (!device || !data || !count || start >= 256)
+    return;
+  count = std::min(count, 256u - start);
+  auto *registers = pixel ? device->m_Constants.PixelShaderF : device->m_Constants.VertexShaderF;
+  std::memcpy(registers[start], data, size_t(count) * 16);
+  uint64_t mask = 0;
+  for (u32 group = start >> 2; group <= (start + count - 1) >> 2; ++group)
+    mask |= uint64_t(1) << (63 - group);
+  device->m_Pending[pixel ? 1 : 0] = uint64_t(device->m_Pending[pixel ? 1 : 0]) | mask;
+  static std::atomic<uint32_t> logged{0};
+  if (logged.fetch_add(1, std::memory_order_relaxed) < 2)
+    RGPU_INFO("[renut] GpuLoadShaderConstantF4: {} constants {}-{} from {:08X}", pixel ? "pixel" : "vertex", start,
+              start + count - 1, data_va);
+}
+}  // namespace
+REX_EXTERN(__imp__sub_825DAE10);
+BANJO_RENUT_HOOK_RAW(sub_825DAE10) {  // D3DDevice_GpuLoadShaderConstantF4
+  if (::renut::gpu::native::GpuLoadShaderConstantsOn()) {
+    SaintsRowGpuLoadShaderConstantF4(ctx.r3.u32, ctx.r4.u32 & 1, ctx.r5.u32, ctx.r6.u32, ctx.r7.u32);
+    return;
+  }
+  __imp__sub_825DAE10(ctx, base);
+}
+
 // Render states, by their index in N&B's table (off_82E506F0).
 BANJO_RENUT_HOOK(sub_825CE120, SetRenderStateHook<10>);  // D3DDevice_SetRenderState_ZEnable  // katamari-nx: N&B sub_82635740, render state 10 setter (state tables, this game index 10)  // saintsrow-nx: Katamari sub_824DC2F8; render state 10 setter (table 0x827AB9B8 slot 10, default 0x00000001)
 BANJO_RENUT_HOOK(sub_825CE198, SetRenderStateHook<11>);  // D3DDevice_SetRenderState_ZFunc  // katamari-nx: N&B sub_821CB040, render state 11 setter (state tables, this game index 11)  // saintsrow-nx: Katamari sub_824DC368; render state 11 setter (table 0x827AB9B8 slot 11, default 0x00000003)

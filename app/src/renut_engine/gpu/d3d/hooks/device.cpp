@@ -175,7 +175,7 @@ constexpr u32 kDeviceOffsetsMinusOne[] = {GAME_OFF(21532), GAME_OFF(21536), GAME
 constexpr u32 kDeviceTypeNoHardware = 2;
 // Copied from the global qword at 0x82DA3478 into every device.
 constexpr u32 kDeviceOffsetGlobalQword = GAME_OFF(10880);
-constexpr u32 kGlobalQwordVa = 0x82AD93F8;  // katamari-nx: 0x82DA3478->0x82AD93F8
+constexpr u32 kGlobalQwordVa = 0x8283A4A0;  // saintsrow-nx: the hardware init 825E25B0 copies this qword to +10752 (Katamari 0x82AD93F8)
 // Hardware-path fields: two critical sections, QueryPerformanceFrequency and
 // its reciprocal as floats, and 41 words set to -1.
 constexpr u32 kDeviceOffsetCriticalSection0 = GAME_OFF(14920);  // katamari-nx: 14944->14920
@@ -183,7 +183,7 @@ constexpr u32 kDeviceOffsetCriticalSection1 = GAME_OFF(14948);  // katamari-nx: 
 constexpr u32 kDeviceOffsetPerfFrequency = GAME_OFF(21560);  // katamari-nx: 21588->21560
 constexpr u32 kDeviceOffsetTitleMinusOne = GAME_OFF(21672);  // katamari-nx: 23380->21672
 // Import slot holding the address of the kernel's VdGlobalDevice variable.
-constexpr u32 kVdGlobalDeviceImportSlot = 0x82000750;  // katamari-nx: 0x820007F8->0x82000750
+constexpr u32 kVdGlobalDeviceImportSlot = 0x82000658;  // saintsrow-nx: VdGlobalDevice's import word (Katamari 0x82000750: the loader thread found no device there and waited forever on an unset lock in 825DA240)
 // The device's gamma (+0x3A84 here: red, green, blue, 256 words each) for the display to pick up (StoreGamma; the
 // Swap hook hands it to Video::NoteGameGamma). dmc_devil-nx (527367bb): named once for both (its remap changed the
 // two by hand; this was defined after the Swap hook, which used the literal).
@@ -1114,6 +1114,16 @@ void D3DDevice_Swap_hook(u32 device_va, u32 front_buffer, u32 parameters) {
     }
 #endif
   }
+  // saintsrow-nx (2026-12-20): the game's Swap (825E54A8) keeps a copy of the front buffer's header (52 bytes) at
+  // +13444, and D3D's display thread (825DF970) swaps that copy while the game loads (8236FBA8 sets +10810 bit 4) so
+  // the last picture stays up. Renut knew no texture at the copy: every such Swap presented nothing, never waited for
+  // the display, and the thread spun thousands of times a second. The copy is kept here and a Swap of it presents the
+  // last front buffer again.
+  constexpr u32 kDeviceOffsetFrontBufferCopy = 13444, kFrontBufferHeaderSize = 52;
+  const bool represent = device_va && front_buffer == device_va + kDeviceOffsetFrontBufferCopy;
+  if (device_va && front_buffer && !represent)
+    std::memcpy(GuestPtr<u8>(device_va + kDeviceOffsetFrontBufferCopy), GuestPtr<u8>(front_buffer),
+                kFrontBufferHeaderSize);
   renut::frame_stats::OnGameFrame();
   native::HeaderSeqFrame();  // pgr4-nx (2026-12-10, A/B 598): the setters' header sequence, a frame on
   native::RefSeqFrame();     // renut-ultimate (2026-12-18, A/B 701 / 703): the refcount sequence and switches
@@ -1173,10 +1183,11 @@ void D3DDevice_Swap_hook(u32 device_va, u32 front_buffer, u32 parameters) {
       for (int i = 0; i < 4; ++i)
         scaler[i] = i32(u32(p[i]));
   }
-  render_thread::QueueFrame([front_buffer, swap_ordinal, scaler] {
+  render_thread::QueueFrame([front_buffer_in = front_buffer, represent, swap_ordinal, scaler] {
     PresentImage image;
     {
       std::lock_guard lock(State().mutex);
+      const u32 front_buffer = represent ? State().last_front_buffer : front_buffer_in;
       image = crop ? FrontBufferImageLocked(front_buffer, scaler.data()) : FrontBufferImageLocked(front_buffer);
       if (image.texture)
         State().last_front_buffer = front_buffer;
@@ -1623,8 +1634,45 @@ BANJO_RENUT_HOOK_RAW(sub_825D9C40) {  // D3DDevice_BeginCommandBuffer
     BeginRecording(device_va, buffer);
 }
 BANJO_RENUT_HOOK_RAW(sub_825DA050) {  // D3DDevice_EndCommandBuffer
-  FlushDeferredVertices(ctx.r3.u32);
+  // saintsrow-nx (2026-12-20): the game's recorders (Recording_Begin 8218DA88) record on four worker devices
+  // (0xA48A0000..0xA48D0000), and the ring space their state packets ask for comes from the recorder pool's
+  // allocator (the buffer's +172), which runs dry: 825D2F70 then sets +10809 bit 0x40 (out of memory), this End
+  // answers E_OUTOFMEMORY (and marks the buffer's state, +108's low nibble, 7) and Recorder_Run (82196BF8) drops the
+  // buffer without running it, so none of the world's draws reached the screen. Renut records the draws on the host
+  // and needs none of those packets: a buffer it records ends as recorded (state 1, S_OK) and runs.
+  const u32 device_va = ctx.r3.u32;
+  FlushDeferredVertices(device_va);
+  const u32 buffer = device_va && IsRecordingCommandBuffer(device_va) ? LoadGuestU32(device_va + 13160) : 0;
   __imp__sub_825DA050(ctx, base);
+  if (buffer && ctx.r3.u32 == 0x8007000Eu) {
+    auto &state = GuestPtr<be_u32>(buffer)[108 / 4];
+    state = (u32(state) & ~0xFu) | 1u;
+    ctx.r3.u64 = 0;
+    static std::atomic<bool> logged{false};
+    if (!logged.exchange(true))
+      RGPU_INFO("[renut] EndCommandBuffer: buffer {:#x} on device {:#x} ran out of the recorder pool's ring space; "
+                "Renut records the draws on the host, so it ends as recorded and runs", buffer, device_va);
+  }
+}
+// saintsrow-nx (2026-12-20): 825DA240 (D3DDevice_QueryBufferSpace: r3 device, r4 used bytes out, r5 free bytes out)
+// measures the command buffer a device records (+13160) when +10808 bit 0x80 says it records one, through the
+// buffer's allocator callback (+180, its context +164). 82183DC0 (every mesh's draw, 82237770) skips the draw when r5
+// comes back under 64 KiB; the
+// recorder pool's ring space runs dry (the packets the game writes between Renut's hooks), so the base pass skipped
+// every opaque draw and the world was black. Renut records the draws on the host and needs none of that space: a
+// recording device has 1 MiB free and none used. (With the bit set and no buffer, the original also called address 0.)
+REX_EXTERN(__imp__sub_825DA240);
+BANJO_RENUT_HOOK_RAW(sub_825DA240) {
+  const u32 device_va = ctx.r3.u32;
+  const u8 *device = device_va ? GuestPtr<u8>(device_va) : nullptr;
+  if (device && (device[10808] & 0x80)) {
+    if (ctx.r4.u32)
+      *GuestPtr<be_u32>(ctx.r4.u32) = 0u;  // used
+    if (ctx.r5.u32)
+      *GuestPtr<be_u32>(ctx.r5.u32) = 0x100000u;  // free: 82183DC0 draws at 64 KiB or more
+    return;
+  }
+  __imp__sub_825DA240(ctx, base);
 }
 BANJO_RENUT_HOOK(sub_825DA380, D3DDevice_RunCommandBuffer_hook);  // D3DDevice_RunCommandBuffer (SaintsRow-XEXRecomp's name)
 BANJO_RENUT_HOOK(sub_825D39A8, BlockOnFence_hook);  // D3D_CDevice_BlockOnFence  // katamari-nx: N&B sub_8225D370, D3D_CDevice_BlockOnFence: sig 0.55/0.32  // saintsrow-nx: Katamari sub_824DFC48; hand map: D3D_CDevice_BlockOnFence: r3 device, r4 fence, r5 type; compares against the completion word through +10768 and the fence tag +10780, kicks (825D38C0) and waits (825DAA80, which SaintsRow-XEXRecomp names "a turn of BlockOnFence 825D39A8's wait")

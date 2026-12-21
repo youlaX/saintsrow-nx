@@ -438,6 +438,50 @@ int KatamariSdkInit() {
 }
 }  // namespace banjo::renut_gpu
 
+// saintsrow-nx (2026-12-21, the user: "hand optimise 10 hot functions"): Saints Row's own hand-written natives
+// (cpu/hot/saintsrow_hand_natives.inc), each with its own key.
+REXCVAR_DEFINE_BOOL(saintsrow_hand_inflate_fast, true, "SaintsRow/Enhancements",
+                    "Hand-written native of the game's zlib inflate_fast (sub_82656CA8, the packfile stream thread): the "
+                    "same decoding with the bit buffer and the copies in registers instead of byte-at-a-time guest stores")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_inflate_table, true, "SaintsRow/Enhancements",
+                    "Hand-written native of the game's zlib inflate_table (sub_826574A8): the Huffman tables built with the "
+                    "code word in a register instead of reloaded from the stack for every store")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_skinning, true, "SaintsRow/Enhancements",
+                    "Hand-written native of the game's CPU skinning (sub_82232D48): the four bones' sums in registers, each "
+                    "output stored once, the same single-precision arithmetic")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_polygon_clip, true, "SaintsRow/Enhancements",
+                    "Hand-written native of the game's polygon clip against a plane (sub_8264E598): the plane read once, the "
+                    "intersection point in registers, the same single-precision arithmetic")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
+REXCVAR_DEFINE_BOOL(saintsrow_hand_noise, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_821342A8, 2D gradient noise: the floor and gradient helpers inlined, no stack round trips")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_plane_test, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_82125E30, points against an object's planes: no float register saves through the stack")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_filter, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_82603670, the audio decoder's two-tap ring filter: the state and gains in registers")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_distance, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_821287B0, the distance between two points times a constant: no frame")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
+REXCVAR_DEFINE_BOOL(saintsrow_hand_filter_2048, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_826039D8, the audio decoder's two-tap filter over its 2048-entry ring")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_one_tap, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_82603EF0, the audio decoder's one-tap pair over its 1024-entry ring")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+REXCVAR_DEFINE_BOOL(saintsrow_hand_shadow_volume, true, "SaintsRow/Enhancements",
+                    "Hand-written native of sub_822447B0, the stencil shadow volume builder (the job threads' hottest "
+                    "function on the console): the facing test, the silhouette hash and the strips with the values in "
+                    "registers instead of 30-odd stack stores and reloads per triangle")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+
 namespace banjo::hand {
 
 uint8_t g_state[kNatives] = {};
@@ -447,14 +491,14 @@ constexpr const char* kNames[kNatives] = {"memcpy", "memset", "constant writers"
                                           "XAudio voice filter", "XAudio channel mix", "matrix copy",
                                           "matrix multiplies", "translation matrix", "identity matrix",
                                           "matrix comparison", "word copy", "string hash",
-                                          "4-float parameter set", "matrix product", "four-vector set", "sphere-in-box test", "vector rotation", "point transform", "body integration", "sine", "transform chain", "box test", "translate and multiply"};
+                                          "4-float parameter set", "matrix product", "four-vector set", "sphere-in-box test", "vector rotation", "point transform", "body integration", "sine", "transform chain", "box test", "translate and multiply", "zlib inflate_fast", "zlib inflate_table", "CPU skinning", "polygon clip", "gradient noise", "plane test", "two-tap filter", "distance", "two-tap filter (2048)", "one-tap pair", "shadow volume"};
 constexpr const char* kKeys[kNatives] = {"banjo_hand_memcpy", "banjo_hand_memset", "banjo_hand_constants",
                                          "banjo_hand_state_flush", "banjo_hand_audio_filter",
                                          "banjo_hand_xaudio_mix", "katamari_hand_matrix_copy",
                                          "katamari_hand_matrix_multiply", "katamari_hand_matrix_translation",
                                          "katamari_hand_matrix_identity", "katamari_hand_matrix_compare",
                                          "katamari_hand_copy_words", "katamari_hand_string_hash",
-                                         "katamari_hand_vec4_update", "katamari_hand_matrix_product", "katamari_hand_vector_set", "katamari_hand_sphere_box", "katamari_hand_rotate_vectors", "katamari_hand_transform_points", "katamari_hand_integrate", "katamari_hand_sine", "katamari_hand_transform_chain", "katamari_hand_box_test", "katamari_hand_translate_multiply"};
+                                         "katamari_hand_vec4_update", "katamari_hand_matrix_product", "katamari_hand_vector_set", "katamari_hand_sphere_box", "katamari_hand_rotate_vectors", "katamari_hand_transform_points", "katamari_hand_integrate", "katamari_hand_sine", "katamari_hand_transform_chain", "katamari_hand_box_test", "katamari_hand_translate_multiply", "saintsrow_hand_inflate_fast", "saintsrow_hand_inflate_table", "saintsrow_hand_skinning", "saintsrow_hand_polygon_clip", "saintsrow_hand_noise", "saintsrow_hand_plane_test", "saintsrow_hand_filter", "saintsrow_hand_distance", "saintsrow_hand_filter_2048", "saintsrow_hand_one_tap", "saintsrow_hand_shadow_volume"};
 bool Own(uint32_t which) {
   return which == kMemcpy           ? bool(REXCVAR_GET(banjo_hand_memcpy))
          : which == kMemset         ? bool(REXCVAR_GET(banjo_hand_memset))
@@ -479,6 +523,17 @@ bool Own(uint32_t which) {
          : which == kXformChain     ? bool(REXCVAR_GET(katamari_hand_transform_chain))
          : which == kBoxTest        ? bool(REXCVAR_GET(katamari_hand_box_test))
          : which == kXlateMul       ? bool(REXCVAR_GET(katamari_hand_translate_multiply))
+         : which == kSrInflateFast  ? bool(REXCVAR_GET(saintsrow_hand_inflate_fast))
+         : which == kSrInflateTable ? bool(REXCVAR_GET(saintsrow_hand_inflate_table))
+         : which == kSrSkin         ? bool(REXCVAR_GET(saintsrow_hand_skinning))
+         : which == kSrClip         ? bool(REXCVAR_GET(saintsrow_hand_polygon_clip))
+         : which == kSrNoise        ? bool(REXCVAR_GET(saintsrow_hand_noise))
+         : which == kSrPlanes       ? bool(REXCVAR_GET(saintsrow_hand_plane_test))
+         : which == kSrFilter       ? bool(REXCVAR_GET(saintsrow_hand_filter))
+         : which == kSrDistance     ? bool(REXCVAR_GET(saintsrow_hand_distance))
+         : which == kSrFilter2      ? bool(REXCVAR_GET(saintsrow_hand_filter_2048))
+         : which == kSrOneTap       ? bool(REXCVAR_GET(saintsrow_hand_one_tap))
+         : which == kSrShadow       ? bool(REXCVAR_GET(saintsrow_hand_shadow_volume))
                                     : bool(REXCVAR_GET(katamari_hand_vec4_update));
 }
 // banjo_hot_count: calls by size, bucket 0 = size 0, bucket k = sizes [2^(k-1), 2^k).

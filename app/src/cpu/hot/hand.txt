@@ -18,3 +18,18 @@
 # 108 natives. id=S<address>: the wrapper of sdk/katamari_sdk_natives.h (kill switch RENUT_KATAMARI_SDK_NATIVES).
 # <<< katamari SDK natives
 # saintsrow-nx: Beautiful Katamari's entries removed (2026-12-20); refill from Saints Row's own runs.
+# saintsrow-nx (2026-12-20, PC profile out/pc_runs/prof1: 28 % of the job threads' samples): Saints Row's XDK C runtime memset, the same algorithm as banjo-nx's sub_82C116F0 (read instruction by instruction).
+82702DD0 id=82C116F0   # C runtime memset
+# saintsrow-nx (2026-12-21, the user: "hand optimise 10 hot functions"): Saints Row's own natives, from the PC profile
+# out/pc_runs/prof1 (cpu/hot/saintsrow_hand_natives.inc says what each one does and declines).
+82656CA8   # zlib inflate_fast: the stream thread's 56 % (PC); byte-at-a-time refills and copies, a stack round trip a code
+826574A8 exact=r3   # zlib inflate_table: the stream thread's 24 % (PC); the code word reloaded from the stack for every table store
+82232D48   # CPU skinning: 3.5 % of all guest samples (PC), job threads 5-7 %; running sums stored and reloaded per bone
+8264E598 exact=r3   # polygon clip: plane reloaded after every store, the intersection point through the stack
+821342A8 exact=f1   # 2D gradient noise: 1.6 % of guest samples (PC); two floor and four gradient calls, stack conversions
+82125E30 exact=r3   # plane test: 0.9 % (PC); seven float registers saved and restored through the stack each call
+82603670   # audio two-tap ring filter: 0.5 % (PC, stream threads); the state reloaded around every store
+821287B0 exact=f1   # distance: 0.4 % (PC); a frame, three float saves and restores for nine instructions of work
+826039D8   # audio two-tap ring filter (2048 ring): 0.5 % (PC, stream threads)
+82603EF0   # audio one-tap pair: 0.5 % (PC, stream threads)
+822447B0   # shadow volume builder: 31 % of a job-thread core on the console (run 7); 30-odd stack round trips per triangle

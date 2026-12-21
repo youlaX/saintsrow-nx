@@ -26,8 +26,7 @@
 REXCVAR_DEFINE_STRING(saintsrow_frame_rate, "30", "Saints Row/Performance",
                       "The game's frame rate limit: 30 (the Xbox 360's), 60, another number of frames a second, or "
                       "Unlocked (no floor: the display or frame_cap paces the game). Above 30, cutscenes still step "
-                      "in 30 fps ticks so they keep to their audio. Read at start")
-    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+                      "in 30 fps ticks so they keep to their audio. Live (the in-game menu sets it)");
 
 namespace {
 
@@ -50,10 +49,14 @@ void Write32(uint8_t* base, uint32_t va, uint32_t value) {
 float ReadF(uint8_t* base, uint32_t va) { return std::bit_cast<float>(Read32(base, va)); }
 void WriteF(uint8_t* base, uint32_t va, float value) { Write32(base, va, std::bit_cast<uint32_t>(value)); }
 
-// < 0: the game's own floor (30 fps); 0: no floor; else the floor in seconds.
+// < 0: the game's own floor (30 fps); 0: no floor; else the floor in seconds. saintsrow-nx (2026-12-21, the user: the
+// ports' menu with the fps target): read each frame, worked out again only when the value changes (the menu sets it).
 float Floor() {
-  static const float floor = [] {
-    const std::string& s = REXCVAR_GET(saintsrow_frame_rate);
+  static std::string last;
+  static float floor = -1.0f;
+  const std::string& s = REXCVAR_GET(saintsrow_frame_rate);
+  if (s.empty() || s != last) {
+    last = s;
     float result = -1.0f;
     if (s == "Unlocked" || s == "unlocked" || s == "Off" || s == "off" || s == "0") {
       result = 0.0f;
@@ -67,10 +70,15 @@ float Floor() {
       REXLOG_INFO("[frame_rate] saintsrow_frame_rate = \"{}\": no floor on the frame time", s);
     else
       REXLOG_INFO("[frame_rate] saintsrow_frame_rate = \"{}\": the frame time's floor {:.3f} ms", s, result * 1000.0f);
-    return result;
-  }();
+    floor = result;
+  }
   return floor;
 }
+
+// The game's own floor (1/30 s in play, 1/120 s in menus), kept so that going back to 30 from the menu gives the game
+// its value again: whatever FrameTimeMin holds that is not what was last written here is the game's.
+float g_written = -2.0f;
+float g_game_floor = 1.0f / 30.0f;
 
 constexpr uint32_t kTimes[] = {kFrameTime, kFrameTimeRaw, kFrameTimeUnscaled};
 constexpr float kHeldFrame = 1e-6f;  // seconds; not 0, the game divides by the frame time
@@ -121,12 +129,19 @@ REX_EXTERN(__imp__sub_8262FFE0);
 REX_HOOK_RAW(sub_8262FFE0) {  // Frame_Limit
   SaintsRowSkipCutscene(ctx, base);
   const float floor = Floor();
+  const float current = ReadF(base, kFrameTimeMin);
+  if (current != g_written) g_game_floor = current;
   if (floor < 0.0f) {
+    if (g_written > -1.0f) {  // set from the menu before: the game's own floor back
+      if (current == g_written) WriteF(base, kFrameTimeMin, g_game_floor);
+      g_written = -2.0f;
+    }
     __imp__sub_8262FFE0(ctx, base);
     CountFrame(base);
     return;
   }
   WriteF(base, kFrameTimeMin, floor);
+  g_written = floor;
   const bool held = BetweenCutsceneTicks(base);
   __imp__sub_8262FFE0(ctx, base);
   if (held) {

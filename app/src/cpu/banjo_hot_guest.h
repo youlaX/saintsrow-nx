@@ -31,6 +31,15 @@
 #if defined(REX_GUEST_TU) && defined(RENUT_FIXED_CTX) && defined(__SWITCH__) && defined(__GNUC__) && !defined(__clang__)
 #define __restrict
 #endif
+// saintsrow-nx (2026-12-21): BANJO_HOT_HOOK_EX's REX_CTX_CHECK. banjo_hot_guest.cpp (a game-code file) expands the own-hook
+// list before any copy's header brings rex/ppc/fixed_ctx.h in, so the Switch build stopped there once localized.txt had
+// hand-written natives of its own; host files that include this header get the no-op (they must not reserve x27).
+#if defined(REX_GUEST_TU)
+#include <rex/ppc/fixed_ctx.h>
+#endif
+#ifndef REX_CTX_CHECK
+#define REX_CTX_CHECK(c) ((void)0)
+#endif
 // Game-code idea 254 (tools/tiny_calls.py): the tiny functions the copies call, as text.
 #if __has_include("hot/rex_tiny.h")
 #include "hot/rex_tiny.h"

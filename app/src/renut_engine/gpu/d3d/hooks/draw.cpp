@@ -62,6 +62,8 @@ using namespace renut::gpu;
 // the marshaling does not skip: the u32 after each double in the hooks'
 // parameters stands in for it.
 
+void RenutEnsureInPlaceShader(u32 shader_va, bool pixel);  // hooks/shader.cpp (saintsrow-nx)
+
 namespace {
 
 constexpr u32 kE_OUTOFMEMORY = 0x8007000Eu;
@@ -654,11 +656,13 @@ void D3DDevice_Present_hook(u32 device) {
 
 // void D3DDevice_SetVertexShader(D3DDevice*, D3DVertexShader*) [0x821F90D8]
 void D3DDevice_SetVertexShader_hook(u32 device, u32 shader) {
+  RenutEnsureInPlaceShader(shader, false);  // saintsrow-nx: shaders the game laid out itself
   native::SetVertexShader(native::DeviceAt(device), shader);
 }
 
 // void D3DDevice_SetPixelShader(D3DDevice*, D3DPixelShader*) [0x821F58A8]
 void D3DDevice_SetPixelShader_hook(u32 device, u32 shader) {
+  RenutEnsureInPlaceShader(shader, true);  // saintsrow-nx: shaders the game laid out itself
   native::SetPixelShader(native::DeviceAt(device), shader);
 }
 

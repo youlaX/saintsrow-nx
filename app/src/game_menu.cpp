@@ -562,7 +562,13 @@ std::vector<Setting> MakeSettings(const std::string& file) {
   // pgr3-nx (2026-12-01): "Game" first, the default: the game's own presentation interval (katamari_keys.cpp).
   // pgr4-nx (2026-12-11, the user: "make sure you can change the frame cap in increments of 5 from 30 to 60 please in
   // the user menu"): 30 to 60 in steps of 5 (katamari_keys.cpp's limiter paces any rate).
-  {
+  // saintsrow-nx (2026-12-21, the user: the ports' menu "so i can toggle between resolutions and graphics and fps
+  // target"): Saints Row's own limit (saintsrow_frame_rate.cpp, live), not Katamari's frame_cap; 60 the default.
+  if (rex::cvar::GetFlagInfo("saintsrow_frame_rate")) {
+    std::vector<Choice> caps{Q("30 fps", "30"), Q("40 fps", "40"), Q("45 fps", "45"), Q("50 fps", "50"),
+                             Q("60 fps", "60")};
+    add(T_FRAMERATE, "saintsrow_frame_rate", false, std::move(caps), 4, Tr(H_FRAMERATE));
+  } else {
     std::vector<Choice> caps{Q("Game", "Game")};
     for (int fps = 30; fps <= 60; fps += 5)
       caps.push_back(Q(std::to_string(fps) + " fps", std::to_string(fps)));

@@ -287,6 +287,19 @@ constexpr uint64_t kEvictCheckFrames = 120;
 constexpr uint64_t kEvictIdleFrames = 600;
 constexpr uint64_t kEvictIdleGpuFrames = 3600;
 constexpr uint32_t kEvictPressureSlots = kTextureDescriptorCount * 3 / 4;
+// saintsrow-nx (2026-12-21): test key for the rendering faults that began with the first release of textures for the
+// table (console_run4: every wrong-texture screenshot after 02:08:00, the first release). 0: as before (three quarters).
+REXCVAR_DEFINE_INT32(saintsrow_texture_pressure_slots, 0, "SaintsRow/Debug",
+                     "Test only: the bindless texture table counts as full past this many slots (0: three quarters of "
+                     "it, as before), so the releases the city makes after minutes of play come within seconds")
+    .lifecycle(rex::cvar::Lifecycle::kInitOnly);
+static uint32_t EvictPressureSlots() {
+  static const uint32_t n = [] {
+    const int32_t v = REXCVAR_GET(saintsrow_texture_pressure_slots);
+    return v > 64 && uint32_t(v) < kEvictPressureSlots ? uint32_t(v) : kEvictPressureSlots;
+  }();
+  return n;
+}
 constexpr double kEvictMemoryShare = 0.85;
 // sasrt-nx (2026-11-09 night; port 58): EvictIdleTexturesLocked. OFF by default: with it on (1800) every docked race of
 // SASRT's hung the GPU 80-150 s in (runs mem14, mem15, home_test: "a fence has not signalled", screen capture and HOME
@@ -2674,14 +2687,14 @@ REXCVAR_DEFINE_BOOL(renut_texture_evict_lru, true, "Renut",
                     "textures only, down to five eighths of the table, instead of every idle one at once (Theft4-NX: "
                     "~5,000 a time, made again on the render thread when back in view). false: all of them, as before");
 namespace {
-constexpr uint32_t kEvictTargetSlots = kTextureDescriptorCount * 5 / 8;
+inline uint32_t EvictTargetSlots() { return EvictPressureSlots() * 5 / 6; }  // five eighths of the table by default
 // Keeps in 'list' only the least recently bound entries, as many as bring the table to kEvictTargetSlots (one at least).
 void KeepOldestForTable(std::vector<u32> &list) {
   static const bool lru = REXCVAR_GET(renut_texture_evict_lru);
   if (!lru || list.empty())
     return;
   const uint32_t in_use = Video::TextureSlotsInUseLocked();
-  const size_t need = in_use > kEvictTargetSlots ? size_t(in_use - kEvictTargetSlots) : 1;
+  const size_t need = in_use > EvictTargetSlots() ? size_t(in_use - EvictTargetSlots()) : 1;
   if (list.size() <= need)
     return;
   std::vector<std::pair<uint64_t, u32>> aged;  // (the frame it was last bound in, its address): one lookup each
@@ -2697,7 +2710,7 @@ void KeepOldestForTable(std::vector<u32> &list) {
 }
 }  // namespace
 void EvictIdleTexturesLocked() {
-  const bool slots = Video::TextureSlotsInUseLocked() >= kEvictPressureSlots;
+  const bool slots = Video::TextureSlotsInUseLocked() >= EvictPressureSlots();
   GpuMemoryUsage memory;
   // sasrt-nx (2026-11-09 night, sasrt_texture_long_idle_frames; port 58, off): with the budget and the table fine, the
   // textures no draw bound for that long still go
@@ -2768,7 +2781,7 @@ bool g_memory_pressure = false;  // the last check found less than the reserve l
 // upload chunk could not be made: the parked, pooled and cold textures go whatever the budget says (cold after
 // kColdFramesUrgent frames). Without force: as before.
 void EvictColdTexturesLocked(uint64_t reserve, bool force = false) {
-  const bool slots = Video::TextureSlotsInUseLocked() >= kEvictPressureSlots;
+  const bool slots = Video::TextureSlotsInUseLocked() >= EvictPressureSlots();
   uint64_t left = 0, used = 0, budget = 0;
   bool low = false;
   if (!slots) {

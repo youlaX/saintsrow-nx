@@ -200,7 +200,8 @@ if(NOT RENUT_SUBMIT_RUN_DRAWS STREQUAL "6")
     target_compile_definitions(banjo_renut_gpu PRIVATE RENUT_SUBMIT_RUN_DRAWS=${RENUT_SUBMIT_RUN_DRAWS})
 endif()
 # saintsrow-nx (2026-12-20): OFF until the hooks are moved to Saints Row's XDK 2.0.3215 functions (docs/saintsrow-notes.md).
-option(KATAMARI_RENUT_HOOKS "Register Renut's hooks at Beautiful Katamari's functions" OFF)
+# saintsrow-nx (2026-12-20): on by default; the game's main menu renders through them at 60 fps on PC.
+option(KATAMARI_RENUT_HOOKS "Register Renut's hooks at the game's D3D functions" ON)
 if(KATAMARI_RENUT_HOOKS)
     target_compile_definitions(banjo_renut_gpu PRIVATE KATAMARI_RENUT_HOOKS=1)
     target_compile_definitions(renut PRIVATE KATAMARI_RENUT_HOOKS=1)

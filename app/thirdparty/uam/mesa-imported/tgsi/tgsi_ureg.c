@@ -476,7 +476,7 @@ out:
 
 struct ureg_dst
 ureg_DECL_output_masked(struct ureg_program *ureg,
-                        unsigned name,
+                        enum tgsi_semantic name,  /* saintsrow-nx: as declared (an MSVC-ABI enum is int) */
                         unsigned index,
                         unsigned usage_mask,
                         unsigned array_id,

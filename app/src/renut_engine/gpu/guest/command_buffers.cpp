@@ -4535,6 +4535,30 @@ std::shared_ptr<Run> NewRun() {
 }
 
 void QueueReplay(std::shared_ptr<Run> run, u32 command_buffer_va, u32 predication) {
+  // saintsrow-nx (2026-12-20): runs in the resolve trace, in order with its clears and resolves.
+  if (banjo::renut_gpu::ResolveTraceOn()) {
+    u32 draws = 0, ops = 0, buffers = 0;
+    std::string kinds;
+    for (const auto &[va, recording] : run->buffers) {
+      ++buffers;
+      if (!recording) {
+        kinds += fmt::format(" [{:08X} not recorded]", va);
+        continue;
+      }
+      ops += u32(recording->ops.size());
+      for (const Op &op : recording->ops) {
+        draws += op.kind == OpKind::Draw;
+        if (op.kind == OpKind::Run)
+          kinds += fmt::format(" [run {:08X}]", op.command_buffer);
+        else if (op.kind != OpKind::Draw && kinds.size() < 200)
+          kinds += op.kind == OpKind::Clear ? " [clear]" : " [resolve]";
+      }
+    }
+    render_thread::Queue([command_buffer_va, draws, ops, buffers, kinds] {
+      RGPU_INFO("[trace] run buffer {:08X}: {} buffers, {} ops, {} draws{}", command_buffer_va, buffers, ops, draws,
+                kinds);
+    });
+  }
   if (ReplayPoolOn()) {  // blur-nx (2026-11-17, audit #25)
     ReplayJob *job = TakeReplayJob();
     job->run = std::move(run);

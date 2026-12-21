@@ -1226,6 +1226,13 @@ class Hooks:
     def replaced(self, name):
         if name in self.natives:
             return False
+        # saintsrow-nx (2026-12-21): the code generator's own register save / restore helpers. The SDK's code generator
+        # names __savegprlr_14 and __restgprlr_14 in strings (sdk/src/codegen: their signatures), which read here as an
+        # app hook, so every caller of the _14 helpers kept them as real calls (the guard's logged original then stopped
+        # at its first statement and could compare nothing). No app hook replaces them; _15 to _31 were copies already.
+        # SAINTSROW_GPRLR_AS_HOOKS=1: as before.
+        if re.fullmatch(r'__(save|rest)(gprlr|fpr|vmx)_\d+', name) and os.environ.get('SAINTSROW_GPRLR_AS_HOOKS', '0') != '1':
+            return False
         if re.fullmatch(r'sub_[0-9A-F]{8}', name):
             return name[4:] in self.addresses
         return name in self.words
